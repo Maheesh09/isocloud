@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import type { Callout, Step } from '../../engine/types.ts';
 import { Icon, type IconName } from './Icon.tsx';
 import { RichText } from './RichText.tsx';
@@ -27,9 +27,10 @@ const CALLOUT: Record<Callout['type'], { label: string; icon: IconName }> = {
 };
 
 /**
- * The step card: progress, title (the page's h1), text, callout, then Back / Next right under
- * the text — the one primary action sits where reading ends (no hunting at the bottom of a
- * tall panel). The text region is a polite live region so screen readers hear each new step.
+ * The step card: progress, title (the page's h1), text, callout, then Back / Next pinned at the
+ * bottom of the card — the same spot on every step, so repeated clicks never chase a moving
+ * button. Long text scrolls inside the card. The text region is a polite live region so
+ * screen readers hear each new step.
  * Back/Next are real links (work without JS); plain clicks are handled in place.
  */
 export function StepPanel({
@@ -44,11 +45,44 @@ export function StepPanel({
   showHint = false,
 }: Readonly<StepPanelProps>) {
   const callout = step.callout ? CALLOUT[step.callout.type] : null;
+
+  // The text area scrolls on its own when a step is long (Back/Next stay pinned below it).
+  // New step → start at the top. While it overflows, make it keyboard-scrollable and named.
+  const live = useRef<HTMLDivElement>(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const el = live.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    // data-more="true" while there is unread text below → CSS fades the bottom edge.
+    const update = () => {
+      const over = el.scrollHeight > el.clientHeight + 1;
+      setOverflows(over);
+      el.dataset.more = String(over && el.scrollTop + el.clientHeight < el.scrollHeight - 2);
+    };
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', update);
+      ro?.disconnect();
+    };
+  }, [step.id]);
+
   return (
     <div className="step">
       {progress}
 
-      <div className="step__live" aria-live="polite" aria-atomic="true">
+      <div
+        ref={live}
+        className="step__live"
+        aria-live="polite"
+        aria-atomic="true"
+        tabIndex={overflows ? 0 : undefined}
+        role={overflows ? 'region' : undefined}
+        aria-label={overflows ? 'Step text (scrollable)' : undefined}
+      >
         <div key={step.id} className="step__body">
           {step.badge && (
             <span className="chip step__badge" data-badge={step.badge}>

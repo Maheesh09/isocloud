@@ -34,7 +34,8 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow-y: auto;
+  /* The card never scrolls as a whole: only the step text does, so Back/Next stay put. */
+  overflow: hidden;
   padding: var(--space-5);
   animation: rise var(--dur-slow) var(--ease-out) 80ms both;
 }

@@ -84,8 +84,12 @@ Step player (side-by-side):
     directly beside the scene; no navigation column in between.
   - *Coherence / signaling* (Mayer): one status line instead of metric cards; the legend shows
     only the dot kinds on screen this step; one accent colour = one primary action (Next).
-  - *Segmenting* (Mayer) + staged disclosure: learner-paced steps behind Back/Next; Next sits
-    right where reading ends; the last step's Next becomes "Finish lesson".
+  - *Segmenting* (Mayer) + staged disclosure: learner-paced steps behind Back/Next; the last
+    step's Next becomes "Finish lesson".
+  - **Back/Next never move**: pinned to the bottom of the step card, same position and size on
+    every step (people click Next many times in a row — a stable target beats "right after the
+    text"). Long step text scrolls inside the card, fades at the bottom while there is more,
+    and resets to the top on each step. Phones: pinned to the bottom of the screen.
   - *Progressive disclosure*: the course list is a drawer ("Lessons") at every width.
   - *Contextual help over tutorials* (NN/g): one "New here? Press Next or →" tip on the first
     visit only (`localStorage['isocloud:hint-seen']`), no onboarding tour.
