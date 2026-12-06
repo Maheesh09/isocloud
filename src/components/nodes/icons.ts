@@ -23,6 +23,8 @@ export const NODE_ICONS: Record<NodeKind, string | null> = {
   'route-table': 'M12 3v18M12 5h6l2.5 2.5L18 10h-6M12 13H6l-2.5 2.5L6 18h6', // signpost
   sg: 'M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3ZM9 12l2 2 4-4', // shield + tick
   nacl: 'M4 5h16l-6 7v6l-4 2v-8L4 5Z', // filter funnel
+  route53: 'M4 6h16M4 12h16M4 18h16M7 6v.01M7 12v.01M7 18v.01M13 6h4M13 12h4M13 18h4', // phone-book / directory listing
+  dns: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 11v4M6 21v-3h12v3M6 18v-1M18 18v-1M12 15v3', // name server tree
 
   // compute
   ec2:

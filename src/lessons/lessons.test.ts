@@ -9,8 +9,9 @@ import { MODULES } from './modules.ts';
 import requestToEc2 from './networking/01-request-to-ec2/lesson.ts';
 import privateSubnetsNat from './networking/02-private-subnets-nat/lesson.ts';
 import sgVsNacl from './networking/03-security-groups-vs-nacls/lesson.ts';
+import route53Dns from './networking/04-route53-dns/lesson.ts';
 
-const lessons = [requestToEc2, privateSubnetsNat, sgVsNacl];
+const lessons = [requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns];
 
 describe('lessons', () => {
   for (const lesson of lessons) {

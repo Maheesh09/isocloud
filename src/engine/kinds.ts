@@ -35,6 +35,8 @@ export const KIND_META: Record<NodeKind, KindMeta> = {
   'route-table': { category: 'networking', tag: 'RT' },
   sg: { category: 'security', tag: 'SG' },
   nacl: { category: 'security', tag: 'NACL' },
+  route53: { category: 'networking', tag: 'R53' },
+  dns: { category: 'neutral', tag: 'DNS' },
 
   ec2: { category: 'compute', tag: 'EC2' },
   alb: { category: 'compute', tag: 'ALB' },
