@@ -28,7 +28,10 @@ const fonts =
     <link rel="icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href={fonts} />
+    <!-- Fonts load without blocking first paint (display=swap shows fallback text meanwhile). -->
+    <link rel="preload" as="style" href={fonts} />
+    <link rel="stylesheet" href={fonts} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fonts} /></noscript>
     <title>{title} · IsoCloud</title>
   </head>
   <body>

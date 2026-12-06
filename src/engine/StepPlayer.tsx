@@ -91,6 +91,37 @@ export function StepPlayer({ lesson, initialStep, children, extra }: Readonly<St
     return () => removeEventListener('keydown', onKey);
   }, [goTo, replay, togglePause]);
 
+  // Small screens: the stage pans sideways. Track whether it can scroll (then it must be
+  // keyboard-focusable) and bring this step's highlighted node into view.
+  const canvas = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const check = () => setScrollable(el.scrollWidth > el.clientWidth + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    const el = canvas.current;
+    if (!el || el.scrollWidth <= el.clientWidth + 1) return;
+    const targets = el.querySelectorAll('[data-state="highlight"]');
+    if (targets.length === 0) return;
+    const box = el.getBoundingClientRect();
+    let left = Infinity;
+    let right = -Infinity;
+    targets.forEach((t) => {
+      const r = t.getBoundingClientRect();
+      left = Math.min(left, r.left);
+      right = Math.max(right, r.right);
+    });
+    const centre = (left + right) / 2 - box.left + el.scrollLeft;
+    const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ left: centre - el.clientWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+  }, [index, scrollable]);
+
   const states = useMemo(() => nodeStatesAt(lesson, index), [lesson, index]);
   const metrics = useMemo(() => metricsAt(lesson, index), [lesson, index]);
   const legendKinds = useMemo(
@@ -110,7 +141,13 @@ export function StepPlayer({ lesson, initialStep, children, extra }: Readonly<St
             </div>
             <Controls paused={paused} onReplay={replay} onTogglePause={togglePause} />
           </div>
-          <div className="stage__canvas">
+          <div
+            ref={canvas}
+            className="stage__canvas"
+            tabIndex={scrollable ? 0 : undefined}
+            role={scrollable ? 'region' : undefined}
+            aria-label={scrollable ? 'Scene. Scroll sideways to see all of it.' : undefined}
+          >
             <span className="stage__corner stage__corner--tl" aria-hidden="true" />
             <span className="stage__corner stage__corner--tr" aria-hidden="true" />
             <span className="stage__corner stage__corner--bl" aria-hidden="true" />
@@ -125,6 +162,9 @@ export function StepPlayer({ lesson, initialStep, children, extra }: Readonly<St
               label={`Diagram for step ${index + 1}: ${step.title}. The step text describes what it shows.`}
             />
           </div>
+          <p className="stage__hint" aria-hidden="true">
+            ← swipe to see the whole picture →
+          </p>
           <div className="stage__legend">
             <FlowLegend kinds={legendKinds} />
           </div>

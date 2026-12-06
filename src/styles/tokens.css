@@ -73,7 +73,7 @@
   --surface: #fbf8f2;        /* cards, panels */
   --ink: #23263a;            /* text, outlines */
   --ink-2: #4b4f63;          /* secondary text */
-  --ink-3: #727689;          /* meta */
+  --ink-3: #5c6073;          /* meta — AA (≥4.5:1) on every light surface */
   --rule: #e4dccb;           /* hairlines */
   --rule-strong: #d3c9b4;    /* card borders */
   --grid-line: rgb(35 38 58 / 0.07);

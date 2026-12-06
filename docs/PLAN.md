@@ -239,6 +239,15 @@ lesson.ts (data) ──► StepPlayer (state: current step, playing, URL sync)
   (Astro islands are `display: contents`, so both sit in the layout grid). The lesson header
   and "You'll learn" card are static Astro passed in as slots. Step changes use
   `history.pushState` (no reload); Back/Next/timeline are real links, so they work without JS.
+- **Accessibility & small screens** (task 8):
+  - All text/background token pairs meet WCAG AA (≥ 4.5:1) in light and dark.
+  - Skip link first in Tab order; visible focus on every Tab stop; one `h1`, no skipped levels;
+    the step text is a polite live region; the scene SVG has a text alternative.
+  - Phones (< 760px): the scene keeps a readable size (≥ 620px wide) and pans sideways; the
+    stage scrolls to the step's highlighted nodes, and is focusable/named only when it scrolls.
+  - Course drawer: native popover (Esc / click-outside close); focus moves to the current lesson.
+  - Reduced motion: dots show their end state, CSS animations off, scrolling is instant.
+  - Fonts load without blocking first paint.
 - **Progress**: `localStorage['isocloud:progress']` = `{ [lessonKey]: completedSteps[] }`.
 - **Engine purity**: `iso.ts`, `depth.ts`, `paths.ts` are pure functions → easy to unit test.
 

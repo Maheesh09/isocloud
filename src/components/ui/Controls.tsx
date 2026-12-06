@@ -13,11 +13,11 @@ export function Controls({ paused, onReplay, onTogglePause }: Readonly<ControlsP
       <button type="button" className="btn" onClick={onReplay} aria-keyshortcuts="R">
         <Icon name="replay" /> Replay
       </button>
+      {/* The label itself changes (Pause ↔ Play), so no aria-pressed: that would double-signal. */}
       <button
         type="button"
-        className="btn"
+        className="btn controls__toggle"
         onClick={onTogglePause}
-        aria-pressed={paused}
         aria-keyshortcuts="Space"
       >
         <Icon name={paused ? 'play' : 'pause'} /> {paused ? 'Play' : 'Pause'}

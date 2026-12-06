@@ -51,6 +51,17 @@ const { title, description } = Astro.props;
   </footer>
 </BaseLayout>
 
+<script>
+  // Drawer (small screens): move focus into the course nav when it opens.
+  // The native popover already handles Esc and click-outside to close.
+  const nav = document.getElementById('course-nav');
+  nav?.addEventListener('toggle', (e) => {
+    if ((e as ToggleEvent).newState !== 'open') return;
+    const target = nav.querySelector<HTMLElement>('[aria-current="page"]') ?? nav.querySelector<HTMLElement>('a, summary');
+    target?.focus();
+  });
+</script>
+
 <style>
   /* ---------- Top bar ---------- */
   .topbar {

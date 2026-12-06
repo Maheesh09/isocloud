@@ -293,6 +293,12 @@
   text-transform: none;
   letter-spacing: 0.02em;
 }
+/* Keyboard hints are noise on touch-only devices. */
+@media (hover: none) and (pointer: coarse) {
+  .step__keys {
+    display: none;
+  }
+}
 kbd {
   display: inline-block;
   min-width: 1.4em;

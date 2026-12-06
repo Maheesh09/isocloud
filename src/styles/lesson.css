@@ -68,6 +68,16 @@
 .stage__legend {
   padding: var(--space-2) var(--space-4) var(--space-3);
 }
+/* "Swipe" hint: phones only (see media query). */
+.stage__hint {
+  display: none;
+  margin: 0;
+  padding: var(--space-1) var(--space-4) 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-3);
+  text-align: center;
+}
 .stage__legend:empty {
   display: none;
 }
@@ -125,9 +135,43 @@
   .lesson-main {
     padding: var(--space-4);
   }
+  /* Phones: keep the scene readable and let it pan sideways instead of shrinking it. */
   .stage__canvas {
-    height: clamp(15rem, 70vw, 22rem);
+    height: clamp(17rem, 80vw, 22rem);
     padding: var(--space-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    place-items: center start;
+  }
+  .stage__canvas > .iso-scene {
+    width: max(100%, 620px);
+  }
+  .stage__corner {
+    display: none;
+  }
+  .stage__hint {
+    display: block;
+  }
+  .stage__bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stage__metrics {
+    flex: none; /* the row layout's 18rem basis would become a height here */
+  }
+  .stage__metrics .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .stage__metrics .metric {
+    min-width: 0;
+  }
+  .controls {
+    justify-content: stretch;
+  }
+  .controls .btn {
+    flex: 1;
   }
   .step-panel {
     position: static;
