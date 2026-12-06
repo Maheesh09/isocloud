@@ -83,11 +83,15 @@ visual, and most later modules depend on it.
    x = (gx - gy) * TILE_W / 2
    y = (gx + gy) * TILE_H / 2 - z * LAYER_H
    ```
+   Constants (`src/engine/iso.ts`): `TILE_W = 64`, `TILE_H = 32` (2:1, matches the stage grid),
+   `LAYER_H = 16`. `pos` is the tile's north (top) corner; +gx runs down-right, +gy down-left.
 2. **Blocks** (services) = 3 polygons: top (light), left (mid), right (dark) shade of the
    node's category colour. Icon + label on the top face.
 3. **Plates** (containers: Region, AZ, VPC, subnet) = flat raised slabs; nesting is shown by
    stacking (VPC plate → subnet plates → blocks on top).
-4. **Depth sorting** by `gx + gy` (then `z`) so overlaps draw correctly.
+4. **Depth sorting** by `gx + gy` (then `z`) so overlaps draw correctly. Plates are drawn
+   first (outer → inner by `parent` nesting, then `z`, then `gx + gy`), then blocks
+   (`gx + gy`, then `z`). Ties break by `id` (`src/engine/depth.ts`).
 5. **Flows** = small dots moving along SVG paths between nodes. Kinds: request, response,
    event, blocked (turns red and bounces at the blocking node), dropped.
 6. **Node states**: normal, highlighted, dimmed, hidden, failed, blocked.
