@@ -209,6 +209,9 @@ Rule: schema changes need a reason ("lesson X can't express Y") and must keep ol
   visible ancestor (`visibleTree`), and edges skip hidden `via` nodes.
 - `nodes`: state overrides for that step only (win over `show`).
 - `metrics`: a step without `metrics` keeps showing the most recent earlier step's.
+- `text` and `callout.text` support `**bold**` (key terms, shown with a highlighter underline)
+  and `` `code` `` (addresses, CIDRs, rules). Nothing else; unmatched markers stay literal.
+- Node icons are our own stroke pictograms in `src/components/nodes/icons.ts` (no AWS logos).
 - Timeline and "Next:" labels come from the step `id` ("route-table" → "Route table",
   known acronyms upper-cased), so keep ids short.
 - `validateLesson()` (`src/engine/validate.ts`) checks references; `src/lessons/lessons.test.ts`

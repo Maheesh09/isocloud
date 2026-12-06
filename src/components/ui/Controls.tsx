@@ -1,3 +1,5 @@
+import { Icon } from './Icon.tsx';
+
 interface ControlsProps {
   paused: boolean;
   onReplay: () => void;
@@ -9,7 +11,7 @@ export function Controls({ paused, onReplay, onTogglePause }: Readonly<ControlsP
   return (
     <div className="controls">
       <button type="button" className="btn" onClick={onReplay} aria-keyshortcuts="R">
-        <span aria-hidden="true">↻</span> Replay
+        <Icon name="replay" /> Replay
       </button>
       <button
         type="button"
@@ -18,7 +20,7 @@ export function Controls({ paused, onReplay, onTogglePause }: Readonly<ControlsP
         aria-pressed={paused}
         aria-keyshortcuts="Space"
       >
-        <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span> {paused ? 'Play' : 'Pause'}
+        <Icon name={paused ? 'play' : 'pause'} /> {paused ? 'Play' : 'Pause'}
       </button>
     </div>
   );

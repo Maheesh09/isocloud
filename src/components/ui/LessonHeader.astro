@@ -2,6 +2,7 @@
 /** Lesson header: breadcrumb, title, summary, and detail chips. */
 import type { Lesson } from '../../engine/types.ts';
 import { moduleInfo } from '../../lessons/modules.ts';
+import { UI_ICONS } from './Icon.tsx';
 
 interface Props {
   lesson: Lesson;
@@ -24,7 +25,10 @@ const level = lesson.level.charAt(0).toUpperCase() + lesson.level.slice(1);
     <p class="lesson-summary">{lesson.summary}</p>
   </div>
   <ul class="chips" aria-label="Lesson details">
-    <li class="chip" style="--chip-bg: var(--chip-yellow)">⏱ {lesson.minutes} min</li>
+    <li class="chip" style="--chip-bg: var(--chip-yellow)">
+      <svg class="icon" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d={UI_ICONS.clock} /></svg>
+      {lesson.minutes} min
+    </li>
     <li class="chip" style="--chip-bg: var(--cat-storage-top)">{level}</li>
     <li class="chip" style="--chip-bg: var(--cat-networking-top)">{lesson.steps.length} steps</li>
   </ul>

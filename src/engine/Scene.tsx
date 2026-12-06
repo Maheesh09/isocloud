@@ -1,5 +1,6 @@
 import './scene.css';
 import { useId } from 'react';
+import { NODE_ICONS } from '../components/nodes/icons.ts';
 import { Block } from './Block.tsx';
 import { EdgeLayer, type EdgeDraw } from './EdgeLayer.tsx';
 import { FlowLayer, type DotSpec } from './FlowLayer.tsx';
@@ -183,6 +184,7 @@ export function Scene({
               pad={i.pad}
               category={i.category}
               tag={i.tag}
+              icon={NODE_ICONS[i.node.kind]}
               state={i.state}
             />
           ),

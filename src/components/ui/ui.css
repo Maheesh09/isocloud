@@ -1,5 +1,32 @@
 /* Lesson UI components (React). Global classes, tokens only. */
 
+/* ---------- Icons ---------- */
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Motion (all switched off by reduced motion in global.css) ---------- */
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+
 /* ---------- Metric cards ---------- */
 .metrics {
   list-style: none;
@@ -20,9 +47,12 @@
   border-left: 4px solid var(--accent);
   border-radius: var(--radius-sm);
 }
-.metric strong {
+.metric__value {
+  justify-self: start;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
+  transform-origin: left center;
+  animation: pop var(--dur-slow) var(--ease-out);
 }
 .metric[data-tone='bad'] { --accent: var(--tone-bad); }
 .metric[data-tone='bad'] strong { color: var(--tone-bad); }
@@ -72,6 +102,7 @@
   margin-bottom: var(--space-3);
 }
 .timeline {
+  position: relative; /* offset parent for scroll-into-view */
   list-style: none;
   display: grid;
   grid-auto-flow: column;
@@ -161,12 +192,32 @@
   align-items: center;
   justify-content: space-between;
 }
+.step__body {
+  animation: step-in var(--dur-base) var(--ease-out);
+}
 .step__title {
   margin: var(--space-3) 0;
   font-size: var(--text-xl);
 }
 .step__text {
   color: var(--ink-2);
+}
+/* Key terms: highlighter underline */
+.step__text strong,
+.callout strong {
+  color: var(--ink);
+  font-weight: 700;
+  background: linear-gradient(transparent 62%, var(--marker-soft) 62%);
+}
+.step__text code,
+.callout code {
+  padding: 0.05em 0.35em;
+  font-size: 0.85em;
+  color: var(--ink);
+  background: var(--paper-sunken);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
 }
 .step__badge[data-badge='setup'] { --chip-bg: var(--chip-yellow); }
 .step__badge[data-badge='problem'],
@@ -211,7 +262,13 @@
   border: var(--rule-w) solid var(--ink);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  font-size: var(--text-xs);
+  color: var(--ink);
+}
+.callout[data-type='watch-out'] .callout__icon {
+  color: var(--tone-bad);
+}
+.callout[data-type='try-it'] .callout__icon {
+  color: var(--tone-good);
 }
 
 .step__nav {
@@ -252,5 +309,9 @@ kbd {
 @media (prefers-color-scheme: dark) {
   .callout {
     --c-border: color-mix(in srgb, var(--marker) 40%, transparent);
+  }
+  .step__text strong,
+  .callout strong {
+    background: linear-gradient(transparent 62%, color-mix(in srgb, var(--marker) 35%, transparent) 62%);
   }
 }

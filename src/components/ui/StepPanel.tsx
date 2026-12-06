@@ -1,5 +1,7 @@
 import type { MouseEvent } from 'react';
 import type { Callout, Step } from '../../engine/types.ts';
+import { Icon, type IconName } from './Icon.tsx';
+import { RichText } from './RichText.tsx';
 
 interface StepPanelProps {
   step: Step;
@@ -13,19 +15,21 @@ interface StepPanelProps {
   onNext: () => void;
 }
 
-const CALLOUT: Record<Callout['type'], { label: string; icon: string }> = {
-  'key-idea': { label: 'Key idea', icon: '✦' },
-  'watch-out': { label: 'Watch out', icon: '!' },
-  'try-it': { label: 'Try it', icon: '→' },
+const CALLOUT: Record<Callout['type'], { label: string; icon: IconName }> = {
+  'key-idea': { label: 'Key idea', icon: 'spark' },
+  'watch-out': { label: 'Watch out', icon: 'alert' },
+  'try-it': { label: 'Try it', icon: 'pointer' },
 };
 
 /**
  * Step title, text and callout, plus Back / Next.
- * The text region is a polite live region so screen readers hear each new step.
- * Back/Next are real links (work without JS); clicks are handled in place.
+ * The text region is a polite live region so screen readers hear each new step;
+ * it is keyed by step so it fades in fresh (no animation with reduced motion).
+ * Back/Next are real links (work without JS); plain clicks are handled in place.
  */
 export function StepPanel({ step, index, count, nextLabel, prevHref, nextHref, onPrev, onNext }: Readonly<StepPanelProps>) {
   const last = index === count - 1;
+  const callout = step.callout ? CALLOUT[step.callout.type] : null;
   return (
     <div className="step">
       <div className="step__head">
@@ -40,29 +44,35 @@ export function StepPanel({ step, index, count, nextLabel, prevHref, nextHref, o
       </div>
 
       <div aria-live="polite" aria-atomic="true">
-        <h2 className="step__title">{step.title}</h2>
-        <p className="step__text">{step.text}</p>
-        {step.callout && (
-          <div className="callout" data-type={step.callout.type}>
-            <span className="callout__icon" aria-hidden="true">
-              {CALLOUT[step.callout.type].icon}
-            </span>
-            <div>
-              <p className="label">{CALLOUT[step.callout.type].label}</p>
-              <p>{step.callout.text}</p>
+        <div key={step.id} className="step__body">
+          <h2 className="step__title">{step.title}</h2>
+          <p className="step__text">
+            <RichText text={step.text} />
+          </p>
+          {step.callout && callout && (
+            <div className="callout" data-type={step.callout.type}>
+              <span className="callout__icon">
+                <Icon name={callout.icon} />
+              </span>
+              <div>
+                <p className="label">{callout.label}</p>
+                <p>
+                  <RichText text={step.callout.text} />
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       <div className="step__nav">
         {prevHref ? (
           <a className="btn" href={prevHref} onClick={intercept(onPrev)} aria-keyshortcuts="ArrowLeft">
-            ← Back
+            <Icon name="left" /> Back
           </a>
         ) : (
           <button type="button" className="btn" disabled>
-            ← Back
+            <Icon name="left" /> Back
           </button>
         )}
         {!last && nextHref ? (
@@ -73,12 +83,12 @@ export function StepPanel({ step, index, count, nextLabel, prevHref, nextHref, o
             aria-keyshortcuts="ArrowRight"
           >
             <span>Next{nextLabel ? `: ${nextLabel}` : ''}</span>
-            <span aria-hidden="true">→</span>
+            <Icon name="right" />
           </a>
         ) : (
           <button type="button" className="btn btn--primary step__next" disabled>
             <span>Lesson complete</span>
-            <span aria-hidden="true">✓</span>
+            <Icon name="check" />
           </button>
         )}
       </div>

@@ -48,6 +48,15 @@
   stroke-width: 1.5;
 }
 
+.iso-block__icon {
+  fill: none;
+  stroke: var(--block-text);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 .iso-block__tag {
   font-family: var(--font-mono);
   font-size: 10px;

@@ -67,8 +67,8 @@ const lesson: Lesson = {
       title: 'Your own network: the VPC',
       badge: 'build',
       text:
-        'The instance lives inside a VPC: your own private, isolated network in one AWS Region. ' +
-        'This one uses the address range 10.0.0.0/16. A VPC you create starts with no connection to the internet, so the request still cannot get in.',
+        'The instance lives inside a **VPC**: your own private, isolated network in one AWS Region. ' +
+        'This one uses the address range `10.0.0.0/16`. A VPC you create starts with no connection to the internet, so the request still cannot get in.',
       callout: { type: 'key-idea', text: 'Isolated by default. You decide what can get in.' },
       show: ['vpc'],
       nodes: { vpc: 'highlight' },
@@ -79,8 +79,8 @@ const lesson: Lesson = {
       title: 'A slice of the network: the subnet',
       badge: 'build',
       text:
-        'A subnet is a smaller slice of the VPC’s address range — here 10.0.1.0/24. Each subnet lives in exactly one Availability Zone. ' +
-        'The instance sits in this subnet and gets a private IP address from it: 10.0.1.10.',
+        'A **subnet** is a smaller slice of the VPC’s address range — here `10.0.1.0/24`. Each subnet lives in exactly one **Availability Zone**. ' +
+        'The instance sits in this subnet and gets a **private IP address** from it: `10.0.1.10`.',
       show: ['subnet'],
       nodes: { subnet: 'highlight' },
       flows: [{ edge: 'web', kind: 'dropped', stopAt: 'ec2' }],
@@ -90,8 +90,8 @@ const lesson: Lesson = {
       title: 'A door to the internet',
       badge: 'build',
       text:
-        'An internet gateway lets traffic flow between the VPC and the internet. We attach one to the VPC. ' +
-        'The request now reaches the gateway — and stops there. A door is not enough: the subnet also needs a route that sends internet traffic through it.',
+        'An **internet gateway** lets traffic flow between the VPC and the internet. We attach one to the VPC. ' +
+        'The request now reaches the gateway — and stops there. A door is not enough: the subnet also needs a **route** that sends internet traffic through it.',
       callout: { type: 'watch-out', text: 'A VPC can have only one internet gateway attached at a time.' },
       metrics: [
         { id: 'reach', label: 'Reachable', value: 'No', tone: 'bad' },
@@ -106,10 +106,10 @@ const lesson: Lesson = {
       title: 'A route to the gateway',
       badge: 'fix',
       text:
-        'Every subnet is associated with a route table. It already has a local route, 10.0.0.0/16 → local, so resources inside the VPC can reach each other. ' +
-        'We add a second route: 0.0.0.0/0 → internet gateway. A subnet whose route table has a route to an internet gateway is called a public subnet. ' +
+        'Every subnet is associated with a **route table**. It already has a local route, `10.0.0.0/16 → local`, so resources inside the VPC can reach each other. ' +
+        'We add a second route: `0.0.0.0/0 → internet gateway`. A subnet whose route table has a route to an internet gateway is called a **public subnet**. ' +
         'The request still stops at the gateway, though: the instance only has a private address.',
-      callout: { type: 'key-idea', text: 'Public subnet = a subnet with a route to an internet gateway.' },
+      callout: { type: 'key-idea', text: '**Public subnet** = a subnet with a route to an internet gateway.' },
       nodes: { subnet: 'highlight', igw: 'highlight' },
       flows: [{ edge: 'web', kind: 'dropped', stopAt: 'igw' }],
     },
@@ -118,10 +118,10 @@ const lesson: Lesson = {
       title: 'An address the internet can reach',
       badge: 'fix',
       text:
-        'To be reached from the internet, the instance needs a public address. We give it a public IPv4 address (an Elastic IP also works). ' +
+        'To be reached from the internet, the instance needs a public address. We give it a **public IPv4 address** (an **Elastic IP** also works). ' +
         'The internet gateway translates between that public address and the instance’s private one. ' +
         'Now the request gets through the gateway… and is stopped right at the instance.',
-      callout: { type: 'watch-out', text: 'Private addresses like 10.0.1.10 cannot be reached from the internet.' },
+      callout: { type: 'watch-out', text: 'Private addresses like `10.0.1.10` cannot be reached from the internet.' },
       metrics: [
         { id: 'reach', label: 'Reachable', value: 'No', tone: 'bad' },
         { id: 'stops', label: 'Stops at', value: 'The instance' },
@@ -134,12 +134,12 @@ const lesson: Lesson = {
       title: 'The instance’s firewall: security groups',
       badge: 'fix',
       text:
-        'Every instance has at least one security group: a firewall around the instance. Security groups only have allow rules, ' +
+        'Every instance has at least one **security group**: a firewall around the instance. Security groups only have **allow rules**, ' +
         'and this one allowed no inbound web traffic, so the request was blocked. ' +
-        'We add an inbound rule: HTTPS (port 443) from 0.0.0.0/0. Now the request reaches the server, and the response goes back out.',
+        'We add an inbound rule: HTTPS (port `443`) from `0.0.0.0/0`. Now the request reaches the server, and the response goes back out.',
       callout: {
         type: 'key-idea',
-        text: 'Security groups are stateful: if a request is allowed in, its response is allowed out automatically.',
+        text: 'Security groups are **stateful**: if a request is allowed in, its response is allowed out automatically.',
       },
       metrics: [
         { id: 'reach', label: 'Reachable', value: 'Yes', tone: 'good' },
@@ -157,11 +157,11 @@ const lesson: Lesson = {
       title: 'The subnet’s filter: network ACLs',
       badge: 'build',
       text:
-        'There is one more filter, at the edge of the subnet: the network ACL. Network ACLs are stateless, and their numbered rules can allow or deny, checked in order from the lowest number. ' +
+        'There is one more filter, at the edge of the subnet: the **network ACL**. Network ACLs are **stateless**, and their numbered rules can **allow or deny**, checked in order from the lowest number. ' +
         'The default network ACL allows all traffic in and out, so nothing changes here.',
       callout: {
         type: 'watch-out',
-        text: 'A custom network ACL denies everything until you add rules. Because it is stateless, you must also allow the response going out (on ephemeral ports).',
+        text: 'A custom network ACL **denies everything** until you add rules. Because it is stateless, you must also allow the response going out (on ephemeral ports).',
       },
       show: ['nacl'],
       nodes: { nacl: 'highlight' },
@@ -191,7 +191,7 @@ const lesson: Lesson = {
       title: 'What breaks it',
       badge: 'recap',
       text:
-        'Five things must all be right for the page to load: an internet gateway attached to the VPC; a 0.0.0.0/0 route to it in the subnet’s route table; ' +
+        '**Five things** must all be right for the page to load: an internet gateway attached to the VPC; a `0.0.0.0/0` route to it in the subnet’s route table; ' +
         'a public IP on the instance; a security group rule that allows the traffic; and a network ACL that allows it in and out. If any one is missing, the request stops.',
       callout: { type: 'try-it', text: 'Go back to any step and watch where the dot stops.' },
     },
