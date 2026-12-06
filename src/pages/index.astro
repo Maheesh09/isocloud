@@ -1,10 +1,444 @@
 ---
 /**
- * TEMPORARY: the home page arrives in P1. Until then, send visitors to the first lesson.
+ * Home: what IsoCloud is (one sentence), a live scene that shows it, how a lesson works,
+ * and the course. One primary action: start the first lesson.
+ * Static page; the only JavaScript is the hero scene's animated dots (island, loads when visible).
  */
-import { LESSONS } from '../lessons/index.ts';
-import { introPath } from '../engine/player.ts';
+import LessonLayout from '../layouts/LessonLayout.astro';
+import CourseNav from '../components/ui/CourseNav.astro';
+import { UI_ICONS } from '../components/ui/Icon.tsx';
+import { Scene } from '../engine/Scene.tsx';
+import { introPath, nodeStatesAt } from '../engine/player.ts';
+import { LESSONS, lessonsIn } from '../lessons/index.ts';
+import { MODULES, moduleInfo } from '../lessons/modules.ts';
 
 const first = LESSONS[0];
-return Astro.redirect(first ? introPath(first) : '/');
+
+// Hero: the first lesson's last step where a request gets through (generic: no lesson ids here).
+const heroIndex = first
+  ? first.steps.findLastIndex((s) => s.flows?.some((f) => f.kind === 'request'))
+  : -1;
+const heroStep = first && heroIndex >= 0 ? first.steps[heroIndex] : undefined;
+
+const ready = MODULES.map((m) => ({ ...m, lessons: lessonsIn(m.id) })).filter((m) => m.lessons.length > 0);
+const soon = MODULES.filter((m) => lessonsIn(m.id).length === 0);
+
+const how = [
+  { n: '1', title: 'Pick a lesson', text: 'Each one is 8 to 10 short steps and takes about ten minutes.' },
+  { n: '2', title: 'Press Next', text: 'Pieces appear one at a time, and you watch traffic move through them.' },
+  { n: '3', title: 'See it break, then fix it', text: 'Every lesson breaks something on purpose, so you learn why each piece is there.' },
+];
 ---
+
+<LessonLayout title="See how the cloud works inside" description="Free, no-login animated lessons that show how AWS works inside.">
+  <CourseNav slot="nav" />
+
+  <main id="main" class="home">
+    <!-- ---------- Hero ---------- -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__text">
+        <p class="label hero__eyebrow">Free · No sign-up · Open source</p>
+        <h1 id="hero-title" class="hero__title">See how the cloud works <em>inside</em>.</h1>
+        <p class="hero__lead">
+          Short animated lessons that show what AWS does behind the console. Watch a request travel through
+          a network, get blocked, and get through.
+        </p>
+        {
+          first && (
+            <div class="hero__actions">
+              <a class="btn btn--primary hero__start" href={introPath(first)}>
+                Start the first lesson
+                <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d={UI_ICONS.right} />
+                </svg>
+              </a>
+              <a class="btn btn--ghost" href="#lessons">See all lessons</a>
+            </div>
+          )
+        }
+        {first && <p class="hero__fine">First up: “{first.title}” · {first.minutes} min</p>}
+      </div>
+
+      {
+        first && heroStep && (
+          <figure class="hero__visual card">
+            <Scene
+              client:visible
+              nodes={first.scene.nodes}
+              edges={first.scene.edges}
+              flows={heroStep.flows}
+              states={nodeStatesAt(first, heroIndex)}
+              label={`Animated scene from the lesson “${first.title}”: a request travels from the user to a web server and back.`}
+            />
+            <figcaption class="hero__caption">
+              <span class="hero__dot" style="--dot: var(--flow-request)" aria-hidden="true" />request
+              <span class="hero__dot" style="--dot: var(--flow-response)" aria-hidden="true" />response
+            </figcaption>
+          </figure>
+        )
+      }
+    </section>
+
+    <!-- ---------- How it works ---------- -->
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="label label--ink">How it works</h2>
+      <ol class="how__list">
+        {
+          how.map((h) => (
+            <li class="how__item">
+              <span class="how__n" aria-hidden="true">{h.n}</span>
+              <div>
+                <h3 class="how__title">{h.title}</h3>
+                <p class="how__text">{h.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- ---------- Lessons ---------- -->
+    <section id="lessons" class="course" aria-labelledby="course-title">
+      <div class="course__head">
+        <h2 id="course-title" class="course__title">Lessons</h2>
+        <p class="course__note">Every AWS fact is checked against the official AWS docs. Each lesson lists its sources.</p>
+      </div>
+
+      {
+        ready.map((m) => (
+          <div class="course__module">
+            <h3 class="label course__mod">
+              <span class="course__swatch" style={`--sw: var(--cat-${m.color}-left)`} aria-hidden="true" />
+              {m.number} · {m.title}
+            </h3>
+            <ul class="course__cards">
+              {m.lessons.map((l, i) => (
+                <li>
+                  <a class="lesson-card card" href={introPath(l)}>
+                    <span class="label lesson-card__num">Lesson {i + 1}</span>
+                    <span class="lesson-card__title">{l.title}</span>
+                    <span class="lesson-card__summary">{l.summary}</span>
+                    <span class="lesson-card__meta">
+                      <span>{l.minutes} min</span>
+                      <span>{l.steps.length} steps</span>
+                      <span>{l.level.charAt(0).toUpperCase() + l.level.slice(1)}</span>
+                      <span class="lesson-card__go">
+                        Start
+                        <svg class="icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                          <path d={UI_ICONS.right} />
+                        </svg>
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+
+      {
+        soon.length > 0 && (
+          <div class="course__module">
+            <h3 class="label course__mod">Coming soon</h3>
+            <ul class="soon">
+              {soon.map((m) => (
+                <li class="soon__item">
+                  <span class="course__swatch" style={`--sw: var(--cat-${m.color}-left)`} aria-hidden="true" />
+                  <span class="soon__num">{m.number}</span>
+                  {moduleInfo(m.id)?.title}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </section>
+  </main>
+</LessonLayout>
+
+<style>
+  .home {
+    display: grid;
+    gap: var(--space-8);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-6);
+    align-items: center;
+    min-height: min(36rem, calc(100dvh - var(--header-h) - 6rem));
+  }
+  .hero__text {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    animation: home-rise var(--dur-slow) var(--ease-out) both;
+  }
+  .hero__eyebrow {
+    margin: 0;
+  }
+  .hero__title {
+    font-size: clamp(2.25rem, 1.4rem + 3vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+  .hero__title em {
+    font-style: normal;
+    background: linear-gradient(transparent 60%, var(--term-highlight) 60%);
+  }
+  .hero__lead {
+    max-width: 40ch;
+    font-size: var(--text-md);
+    color: var(--ink-2);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+  .hero__start {
+    white-space: nowrap;
+    min-height: 3rem;
+    padding: 0 var(--space-6);
+    font-size: var(--text-sm);
+  }
+  .hero__actions .btn--ghost {
+    min-height: 3rem;
+  }
+  .hero__fine {
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+  .hero__visual {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin: 0;
+    padding: var(--space-5) var(--space-4) var(--space-7);
+    overflow: hidden;
+    background: var(--paper-sunken);
+    animation: home-rise var(--dur-slow) var(--ease-out) 100ms both;
+  }
+  .hero__visual :global(.iso-scene) {
+    width: 100%;
+    height: 100%;
+  }
+  .hero__caption {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--ink-2);
+  }
+  .hero__dot {
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-left: var(--space-2);
+    border-radius: 50%;
+    background: var(--dot);
+    border: 1.5px solid var(--dot-stroke);
+  }
+  .hero__dot:first-child {
+    margin-left: 0;
+  }
+
+  /* ---------- How it works ---------- */
+  .how {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .how__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+  }
+  .how__item {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+  .how__n {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--marker-ink);
+    background: var(--marker);
+    border-radius: 50%;
+  }
+  .how__title {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-md);
+  }
+  .how__text {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  /* ---------- Lessons ---------- */
+  .course {
+    display: grid;
+    gap: var(--space-6);
+    scroll-margin-top: calc(var(--header-h) + var(--space-4));
+  }
+  .course__head {
+    display: grid;
+    gap: var(--space-2);
+  }
+  .course__title {
+    font-size: var(--text-2xl);
+  }
+  .course__note {
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+  .course__module {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .label.course__mod {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+  .course__swatch {
+    width: 0.9rem;
+    height: 0.7rem;
+    flex: none;
+    border-radius: 3px;
+    background: var(--sw);
+  }
+  .course__cards,
+  .soon {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+  }
+  .lesson-card {
+    display: grid;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-5);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      border-color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+  .lesson-card:hover {
+    border-color: var(--ink-3);
+    transform: translateY(-2px);
+  }
+  .label.lesson-card__num {
+    margin: 0;
+  }
+  .lesson-card__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+  .lesson-card__summary {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+  .lesson-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin-top: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--ink-3);
+  }
+  .lesson-card__go {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .soon {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+    gap: var(--space-2);
+  }
+  .soon__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    border: var(--hairline) dashed var(--rule-strong);
+    border-radius: var(--radius-md);
+  }
+  .soon__num {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--ink-3);
+  }
+
+  @keyframes home-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* ---------- Tablet / phone: stack, scene first ---------- */
+  @media (max-width: 859.98px) {
+    .home {
+      gap: var(--space-7);
+      padding: var(--space-3) var(--space-1) var(--space-6);
+    }
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-5);
+      min-height: 0;
+    }
+    /* headline first: the message, then the picture of it */
+    .hero__visual {
+      aspect-ratio: 16 / 10;
+      padding: var(--space-3) var(--space-2) var(--space-6);
+    }
+    .hero__actions {
+      width: 100%;
+    }
+    .hero__actions .btn {
+      flex: 1 1 100%;
+    }
+    .how__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+    .soon {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

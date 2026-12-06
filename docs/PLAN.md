@@ -302,7 +302,7 @@ lesson.ts (data) ──► StepPlayer (state: current step, playing, URL sync)
 | 9 | Deploy | Live on Vercel/Cloudflare | `chore: deploy configuration` |
 
 ### P1 — Networking module + launch
-- Lessons 2–5 of Networking. Home page, module page, progress sidebar, footer disclaimer.
+- Lessons 2–5 of Networking. ~~Home page~~ (done: hero with a live scene, how it works, lesson list — `src/pages/index.astro`), module page, progress sidebar, footer disclaimer.
 - README with GIF, CONTRIBUTING.md (how to add a lesson).
 - Launch: r/aws, r/devops, LinkedIn, Medium article "How I built IsoCloud".
 - **Gate:** only continue if real people use it (analytics: privacy-friendly, e.g. Plausible/Umami).
