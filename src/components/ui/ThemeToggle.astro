@@ -1,0 +1,104 @@
+---
+/**
+ * Theme switch: Light / Dark / System, as a native radio group (arrow keys, screen readers).
+ * The active option is styled from <html data-theme-pref>, which the inline head script sets
+ * before first paint, so it is correct even before this component's script runs.
+ */
+import { UI_ICONS } from './Icon.tsx';
+
+const options = [
+  { value: 'light', label: 'Light', icon: UI_ICONS.sun },
+  { value: 'dark', label: 'Dark', icon: UI_ICONS.moon },
+  { value: 'system', label: 'System', icon: UI_ICONS.monitor },
+] as const;
+---
+
+<fieldset class="theme-toggle">
+  <legend class="visually-hidden">Colour theme</legend>
+  {
+    options.map((o) => (
+      <label class="theme-toggle__opt" data-value={o.value} title={`${o.label} theme`}>
+        <input class="visually-hidden" type="radio" name="isocloud-theme" value={o.value} />
+        <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d={o.icon} />
+        </svg>
+        <span class="visually-hidden">{o.label}</span>
+      </label>
+    ))
+  }
+</fieldset>
+
+<script>
+  import { THEME_KEY, applyTheme, parsePref, readPref, savePref } from '../../scripts/theme.ts';
+
+  const root = document.documentElement;
+  const light = matchMedia('(prefers-color-scheme: light)');
+  const radios = [...document.querySelectorAll<HTMLInputElement>('input[name="isocloud-theme"]')];
+  const sync = () => radios.forEach((r) => (r.checked = r.value === root.dataset.themePref));
+
+  applyTheme(readPref(), light.matches); // also covers pages restored from the back/forward cache
+  sync();
+
+  for (const r of radios) {
+    r.addEventListener('change', () => {
+      const pref = parsePref(r.value);
+      savePref(pref);
+      applyTheme(pref, light.matches);
+    });
+  }
+  // "System" follows the OS live.
+  light.addEventListener('change', () => {
+    if (root.dataset.themePref === 'system') applyTheme('system', light.matches);
+  });
+  // Another tab changed the theme.
+  addEventListener('storage', (e) => {
+    if (e.key !== THEME_KEY) return;
+    applyTheme(parsePref(e.newValue), light.matches);
+    sync();
+  });
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    gap: 2px;
+    margin: 0;
+    padding: 3px;
+    border: var(--rule-w) solid var(--rule-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+  }
+  .theme-toggle__opt {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 1.75rem;
+    border-radius: var(--radius-pill);
+    color: var(--ink-3);
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .theme-toggle__opt:hover {
+    color: var(--ink);
+  }
+  /* Active option: from the stored preference (pre-script) or the checked radio. */
+  :global(:root[data-theme-pref='light']) .theme-toggle__opt[data-value='light'],
+  :global(:root[data-theme-pref='dark']) .theme-toggle__opt[data-value='dark'],
+  :global(:root[data-theme-pref='system']) .theme-toggle__opt[data-value='system'],
+  .theme-toggle__opt:has(input:checked) {
+    color: var(--marker-ink);
+    background: var(--marker);
+  }
+  @media (max-width: 759.98px) {
+    .theme-toggle__opt {
+      width: 1.75rem;
+      height: 1.6rem;
+    }
+  }
+  .theme-toggle__opt:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+</style>

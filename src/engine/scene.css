@@ -70,8 +70,8 @@
 
 /* ---------- Plates ---------- */
 .iso-plate { --plate-fill: var(--plate-top); }
-.iso-plate[data-kind='vpc'] { --plate-fill: color-mix(in srgb, var(--cat-networking-top) 22%, var(--plate-top)); }
-.iso-plate[data-kind='subnet'] { --plate-fill: color-mix(in srgb, var(--cat-networking-top) 55%, var(--plate-top)); }
+.iso-plate[data-kind='vpc'] { --plate-fill: var(--plate-vpc-fill); }
+.iso-plate[data-kind='subnet'] { --plate-fill: var(--plate-subnet-fill); }
 
 .iso-plate .iso-face--top { fill: var(--plate-fill); }
 .iso-plate .iso-face--left { fill: var(--plate-edge); }
@@ -107,7 +107,7 @@
 /* ---------- Name pills ---------- */
 .iso-pill__bg {
   fill: var(--surface);
-  stroke: var(--block-stroke);
+  stroke: var(--pill-stroke);
   stroke-width: 1.5;
 }
 .iso-pill__label,
@@ -125,11 +125,6 @@
   font-size: 8.5px;
   font-weight: 500;
   fill: var(--ink-2);
-}
-@media (prefers-color-scheme: dark) {
-  .iso-pill__bg {
-    stroke: var(--plate-stroke);
-  }
 }
 
 /* ---------- Edges ---------- */
@@ -163,7 +158,7 @@
 
 .iso-dot__core {
   fill: var(--dot);
-  stroke: var(--block-stroke);
+  stroke: var(--dot-stroke);
   stroke-width: 1.5;
 }
 /* Warning ring: only on a blocked dot that has hit its stop node */
@@ -175,11 +170,6 @@
 }
 .iso-dot[data-kind='blocked'][data-hit='true'] .iso-dot__ring {
   opacity: 0.55;
-}
-@media (prefers-color-scheme: dark) {
-  .iso-dot__core {
-    stroke: var(--paper);
-  }
 }
 
 /* ---------- States ---------- */

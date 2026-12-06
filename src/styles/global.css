@@ -192,13 +192,8 @@ kbd,
   white-space: nowrap;
   color: var(--marker-ink);
   background: var(--chip-bg, var(--surface));
-  border: var(--rule-w) solid var(--ink);
+  border: var(--rule-w) solid var(--chip-border);
   border-radius: var(--radius-pill);
-}
-@media (prefers-color-scheme: dark) {
-  .chip {
-    border-color: transparent;
-  }
 }
 
 /* Reduced motion: show end states, no transitions */

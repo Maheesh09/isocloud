@@ -18,14 +18,34 @@ const fonts =
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-theme-pref="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0d14" />
+    {/*
+      Theme before first paint (no flash of the wrong theme). Must stay inline and blocking,
+      after the theme-color meta. Same rules as src/scripts/theme.ts — keep them in sync.
+    */}
+    <script is:inline>
+      (function () {
+        var pref = 'dark';
+        try {
+          var saved = localStorage.getItem('isocloud:theme');
+          if (saved === 'light' || saved === 'dark' || saved === 'system') pref = saved;
+        } catch (e) {}
+        var light =
+          pref === 'light' ||
+          (pref === 'system' && !!window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+        var root = document.documentElement;
+        root.dataset.theme = light ? 'light' : 'dark';
+        root.dataset.themePref = pref;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', light ? '#f5f0e6' : '#0a0d14');
+      })();
+    </script>
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1a31" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="IsoCloud" />
     <meta property="og:title" content={`${title} · IsoCloud`} />

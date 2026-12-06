@@ -10,6 +10,9 @@ export const UI_ICONS = {
   alert: 'M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01', // watch out
   pointer: 'M6 3l12 7-5 1.5L10.5 17 6 3ZM13 11.5 18 18', // try it
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z',
+  monitor: 'M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 20h8M12 16v4',
 } as const;
 
 export type IconName = keyof typeof UI_ICONS;

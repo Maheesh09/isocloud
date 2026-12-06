@@ -111,9 +111,14 @@ visual, and most later modules depend on it.
 6. **Node states**: normal, highlighted, dimmed, hidden, failed, blocked.
 7. **Camera**: fixed per step with smooth pan/zoom (CSS transform on the scene group).
 8. **Style**: our own identity (do NOT copy designed-to-scale's look). Use the
-   `frontend-design` plugin to choose palette + type. Current direction: "soft drafting table" —
-   cream paper, rounded cards, chunky pastel blocks with ink outlines, pill chips, highlighter
-   yellow for "you are here"; dark mode = blueprint. Fonts: Gabarito (headings), Atkinson
+   `frontend-design` plugin to choose palette + type. Current direction: chunky pastel blocks
+   with ink outlines, rounded cards, pill chips, highlighter yellow for "you are here".
+   **Themes:** dark "control room" is the default (near-black `#0a0d14`, cool-neutral panels, no
+   saturated blue); light "soft drafting table" (cream paper). A Light / Dark / System toggle in
+   the top bar stores the choice in `localStorage['isocloud:theme']`; an inline script in
+   `BaseLayout` sets `<html data-theme>` before first paint (no flash), "system" follows the OS
+   live, and without JS the page is dark. CSS reads `data-theme` only — never
+   `prefers-color-scheme`. Logic: `src/scripts/theme.ts`. Fonts: Gabarito (headings), Atkinson
    Hyperlegible Next (body), Martian Mono (labels, data). Tokens: `src/styles/tokens.css`.
    Category colours (draft):
    compute = orange, networking = purple, storage = green, database = blue,

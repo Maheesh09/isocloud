@@ -1,15 +1,20 @@
 /*
  * IsoCloud design tokens.
- * Direction: "soft drafting table" — cream paper, rounded cards, chunky pastel blocks with
- * ink outlines, pill chips, and a highlighter-yellow marker for "you are here".
- * Dark mode = "blueprint": deep blue paper, pale ink, same pastel blocks.
+ * Direction: chunky pastel blocks with ink outlines, rounded cards, pill chips, and a
+ * highlighter-yellow marker for "you are here".
  *
- * Rule: components use tokens only. No raw colours outside this file.
+ * Themes (set on <html data-theme> before first paint by BaseLayout's inline script):
+ *   dark  (default) — "control room": near-black, cool-neutral panels, no saturated blue.
+ *   light           — "soft drafting table": cream paper, ink text.
+ * The user's choice (light / dark / system) is stored in localStorage; "system" is resolved
+ * to light or dark by the script, so CSS only ever sees data-theme="light" | "dark".
+ * Without JavaScript the page stays dark.
+ *
+ * Rule: components use tokens only — no raw colours outside this file, and no
+ * prefers-color-scheme media queries anywhere in CSS (themes are driven by data-theme only).
  */
 
 :root {
-  color-scheme: light dark;
-
   /* ---------- Type ---------- */
   --font-display: 'Gabarito', system-ui, sans-serif;
   --font-body: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
@@ -67,38 +72,6 @@
   --z-header: 20;
   --z-drawer: 50;
 
-  /* ---------- Surfaces (light: cream paper) ---------- */
-  --paper: #f5f0e6;          /* page */
-  --paper-sunken: #efe8da;   /* stage well */
-  --surface: #fbf8f2;        /* cards, panels */
-  --ink: #23263a;            /* text, outlines */
-  --ink-2: #4b4f63;          /* secondary text */
-  --ink-3: #5c6073;          /* meta — AA (≥4.5:1) on every light surface */
-  --rule: #e4dccb;           /* hairlines */
-  --rule-strong: #d3c9b4;    /* card borders */
-  --grid-line: rgb(35 38 58 / 0.07);
-
-  --marker: #f9d95a;         /* highlighter — current step / lesson, primary button */
-  --marker-soft: #fcefb6;    /* soft yellow surface (callouts) */
-  --marker-ink: #23263a;
-  --chip-yellow: #fcefb6;    /* chip fill; chips always use dark text */
-  --focus: #3a5bd9;
-
-  --shadow-print: 3px 3px 0 0 var(--ink);
-  --shadow-print-sm: 2px 2px 0 0 var(--ink);
-  --shadow-soft: 0 1px 0 rgb(35 38 58 / 0.04), 0 10px 30px -18px rgb(35 38 58 / 0.35);
-
-  /* ---------- Semantic tones (metrics, callouts, chips) ---------- */
-  --tone-neutral: var(--ink-2);
-  --tone-good: #2f7d4f;
-  --tone-good-bg: #e2f2e2;
-  --tone-bad: #c8412b;
-  --tone-bad-bg: #fbe3dc;
-  --tone-warn: #a0640a;
-  --tone-warn-bg: #fbedc9;
-  --tone-info: #3a5bd9;
-  --tone-info-bg: #e7e8fb;
-
   /* ---------- Flows (dots moving through the scene) ---------- */
   --flow-request: #f0a35e;
   --flow-response: #79c08a;
@@ -139,54 +112,117 @@
   --cat-neutral-left: #ddd5c4;
   --cat-neutral-right: #c9c0ad;
 
-  /* Scene strokes: blocks keep a dark outline in both themes (pastel needs it) */
-  --block-stroke: #2a2d42;
+  /* Text/icons on pastel block faces: always dark (faces are light in both themes) */
   --block-text: #23263a;
+}
 
-  /* Plates: soft slabs so blocks pop */
+/* ============================================================
+ * DARK — "control room" (default)
+ * ============================================================ */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* ---------- Surfaces ---------- */
+  --paper: #0a0d14;          /* page */
+  --paper-sunken: #07090f;   /* stage well */
+  --surface: #11151e;        /* cards, panels */
+  --ink: #e7eaf0;            /* text, outlines */
+  --ink-2: #aab1be;          /* secondary text */
+  --ink-3: #868e9d;          /* meta — AA (≥4.5:1) on every dark surface */
+  --rule: #1c222e;           /* hairlines */
+  --rule-strong: #2a313f;    /* card borders */
+  --grid-line: rgb(160 175 200 / 0.06);
+
+  --marker: #f9d95a;
+  --marker-soft: #262214;
+  --marker-ink: #23263a;
+  --chip-yellow: #f3dc85;
+  --focus: #7aa7ff;
+
+  --shadow-print: 3px 3px 0 0 #000;
+  --shadow-print-sm: 2px 2px 0 0 #000;
+  --shadow-soft: 0 10px 30px -18px rgb(0 0 0 / 0.85);
+
+  /* ---------- Semantic tones ---------- */
+  --tone-neutral: var(--ink-2);
+  --tone-good: #6fd49c;
+  --tone-good-bg: #0f2219;
+  --tone-bad: #ff8a75;
+  --tone-bad-bg: #2a1215;
+  --tone-warn: #f0c060;
+  --tone-warn-bg: #261d0e;
+  --tone-info: #7aa7ff;
+  --tone-info-bg: #121a2e;
+
+  /* ---------- Component accents ---------- */
+  --chip-border: transparent;
+  --callout-border: color-mix(in srgb, var(--marker) 35%, transparent);
+  --term-highlight: color-mix(in srgb, var(--marker) 32%, transparent);
+
+  /* ---------- Scene ---------- */
+  --block-stroke: #05070b;
+  --pill-stroke: #4b5568;
+  --dot-stroke: var(--paper);
+  --plate-top: #141924;
+  --plate-edge: #0f131b;
+  --plate-edge-dark: #0b0e15;
+  --plate-stroke: #556075;
+  --plate-vpc-fill: color-mix(in srgb, var(--cat-networking-top) 8%, var(--plate-top));
+  --plate-subnet-fill: color-mix(in srgb, var(--cat-networking-top) 20%, var(--plate-top));
+}
+
+/* ============================================================
+ * LIGHT — "soft drafting table"
+ * ============================================================ */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  /* ---------- Surfaces ---------- */
+  --paper: #f5f0e6;          /* page */
+  --paper-sunken: #efe8da;   /* stage well */
+  --surface: #fbf8f2;        /* cards, panels */
+  --ink: #23263a;            /* text, outlines */
+  --ink-2: #4b4f63;          /* secondary text */
+  --ink-3: #5c6073;          /* meta — AA (≥4.5:1) on every light surface */
+  --rule: #e4dccb;           /* hairlines */
+  --rule-strong: #d3c9b4;    /* card borders */
+  --grid-line: rgb(35 38 58 / 0.07);
+
+  --marker: #f9d95a;         /* highlighter — current step / lesson, primary button */
+  --marker-soft: #fcefb6;    /* soft yellow surface (callouts) */
+  --marker-ink: #23263a;
+  --chip-yellow: #fcefb6;    /* chip fill; chips always use dark text */
+  --focus: #3a5bd9;
+
+  --shadow-print: 3px 3px 0 0 var(--ink);
+  --shadow-print-sm: 2px 2px 0 0 var(--ink);
+  --shadow-soft: 0 1px 0 rgb(35 38 58 / 0.04), 0 10px 30px -18px rgb(35 38 58 / 0.35);
+
+  /* ---------- Semantic tones (metrics, callouts, chips) ---------- */
+  --tone-neutral: var(--ink-2);
+  --tone-good: #2f7d4f;
+  --tone-good-bg: #e2f2e2;
+  --tone-bad: #c8412b;
+  --tone-bad-bg: #fbe3dc;
+  --tone-warn: #a0640a;
+  --tone-warn-bg: #fbedc9;
+  --tone-info: #3a5bd9;
+  --tone-info-bg: #e7e8fb;
+
+  /* ---------- Component accents ---------- */
+  --chip-border: var(--ink);
+  --callout-border: color-mix(in srgb, var(--marker) 70%, var(--ink) 10%);
+  --term-highlight: var(--marker-soft);
+
+  /* ---------- Scene ---------- */
+  --block-stroke: #2a2d42;
+  --pill-stroke: var(--block-stroke);
+  --dot-stroke: var(--block-stroke);
   --plate-top: #fbf8f2;
   --plate-edge: #e3dac7;
   --plate-edge-dark: #d2c7b0;
   --plate-stroke: var(--ink);
-}
-
-/* Blueprint (dark) */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0f1a31;
-    --paper-sunken: #0c162a;
-    --surface: #152344;
-    --ink: #eaeef8;
-    --ink-2: #b9c3db;
-    --ink-3: #8e9aba;
-    --rule: #22355e;
-    --rule-strong: #30477a;
-    --grid-line: rgb(170 195 255 / 0.09);
-
-    --marker: #f9d95a;
-    --marker-soft: #3a3a2c;
-    --marker-ink: #23263a;
-    --chip-yellow: #f3dc85;
-    --focus: #9db6ff;
-
-    --shadow-print: 3px 3px 0 0 #050b18;
-    --shadow-print-sm: 2px 2px 0 0 #050b18;
-    --shadow-soft: 0 10px 30px -18px rgb(0 0 0 / 0.7);
-
-    --tone-good: #7fd6a2;
-    --tone-good-bg: #15372f;
-    --tone-bad: #ff917b;
-    --tone-bad-bg: #3f2129;
-    --tone-warn: #f3c463;
-    --tone-warn-bg: #3a2f1f;
-    --tone-info: #9db6ff;
-    --tone-info-bg: #1d2d5c;
-
-    --block-stroke: #0b1222;
-
-    --plate-top: #1b2d55;
-    --plate-edge: #172649;
-    --plate-edge-dark: #111d3a;
-    --plate-stroke: #9fb2dc;
-  }
+  --plate-vpc-fill: color-mix(in srgb, var(--cat-networking-top) 22%, var(--plate-top));
+  --plate-subnet-fill: color-mix(in srgb, var(--cat-networking-top) 55%, var(--plate-top));
 }

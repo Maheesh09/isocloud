@@ -11,6 +11,7 @@
 import '../styles/lesson.css';
 import BaseLayout from './BaseLayout.astro';
 import Brand from '../components/ui/Brand.astro';
+import ThemeToggle from '../components/ui/ThemeToggle.astro';
 
 interface Props {
   title: string;
@@ -23,12 +24,15 @@ const { title, description } = Astro.props;
 <BaseLayout title={title} description={description}>
   <header class="topbar">
     <Brand />
-    <button class="btn btn--ghost topbar__menu" popovertarget="course-nav" aria-controls="course-nav">
-      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-        <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-      </svg>
-      Lessons
-    </button>
+    <div class="topbar__actions">
+      <ThemeToggle />
+      <button class="btn btn--ghost topbar__menu" popovertarget="course-nav" aria-controls="course-nav">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        Lessons
+      </button>
+    </div>
   </header>
 
   <div class="lesson">
@@ -75,6 +79,11 @@ const { title, description } = Astro.props;
     padding: 0 var(--space-5);
     background: var(--paper);
     border-bottom: var(--rule-w) solid var(--rule-strong);
+  }
+  .topbar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
   .topbar__menu {
     display: none;
