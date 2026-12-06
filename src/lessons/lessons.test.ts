@@ -18,5 +18,14 @@ describe('lessons', () => {
     it(`${lesson.module}/${lesson.slug} belongs to a known module`, () => {
       assert.ok(MODULES.some((m) => m.id === lesson.module));
     });
+    it(`${lesson.module}/${lesson.slug} cites official AWS documentation`, () => {
+      assert.ok(lesson.sources.length > 0, 'a lesson needs at least one source');
+      for (const s of lesson.sources) {
+        assert.ok(s.title.trim().length > 0, `source without a title: ${s.url}`);
+        assert.match(s.url, /^https:\/\/docs\.aws\.amazon\.com\//, `not an AWS docs URL: ${s.url}`);
+      }
+      const urls = lesson.sources.map((s) => s.url);
+      assert.equal(new Set(urls).size, urls.length, 'duplicate source URL');
+    });
   }
 });

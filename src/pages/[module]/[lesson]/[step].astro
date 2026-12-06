@@ -8,6 +8,7 @@ import LessonLayout from '../../../layouts/LessonLayout.astro';
 import CourseNav from '../../../components/ui/CourseNav.astro';
 import LessonHeader from '../../../components/ui/LessonHeader.astro';
 import Outcomes from '../../../components/ui/Outcomes.astro';
+import Sources from '../../../components/ui/Sources.astro';
 import { StepPlayer } from '../../../engine/StepPlayer.tsx';
 import { LESSONS, lessonsIn } from '../../../lessons/index.ts';
 import type { Lesson } from '../../../engine/types.ts';
@@ -35,6 +36,9 @@ const position = siblings.findIndex((l) => l.slug === lesson.slug) + 1;
 
   <StepPlayer client:load lesson={lesson} initialStep={index}>
     <LessonHeader lesson={lesson} position={position} total={siblings.length} />
-    <Outcomes slot="extra" outcomes={lesson.outcomes} />
+    <Fragment slot="extra">
+      <Outcomes outcomes={lesson.outcomes} />
+      <Sources sources={lesson.sources} />
+    </Fragment>
   </StepPlayer>
 </LessonLayout>

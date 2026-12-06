@@ -289,11 +289,19 @@ Outcomes: VPC & subnets · Internet Gateway · route tables · public IPs · sec
 | 6 | `public-ip` | fix | Instance gets a public IPv4; IGW maps public ↔ private | Without a public IP (or Elastic IP), the internet can't address the instance. |
 | 7 | `security-group` | break → fix | Request reaches the instance but is blocked by SG (red). Add inbound 443 from 0.0.0.0/0 → passes; response returns automatically | SGs are instance-level, allow-only, and **stateful**: return traffic is allowed automatically. |
 | 8 | `nacl` | build | NACL at subnet edge; default NACL allows all | NACLs are subnet-level, **stateless**, ordered rules with allow *and* deny; custom ones need outbound rules for return traffic (ephemeral ports). |
-| 9 | `round-trip` | recap | Full request + response path animates; metrics: Reachable = Yes, Hops = 5 | Request path: user → IGW → route table → NACL → SG → EC2, and back. |
+| 9 | `round-trip` | recap | Full request + response path animates; metrics: Reachable = Yes | Request path: user → IGW → NACL → SG → EC2, and back. The route table is not a hop: it is the rules that decide where traffic goes. |
 | 10 | `recap` | recap | Checklist overlay of "what breaks it" | No IGW · no route · no public IP · SG closed · NACL deny. |
 
-**Sources to verify (step facts):** AWS VPC User Guide — VPCs & subnets, Internet gateways,
-Route tables, Security groups, Network ACLs, Public IPv4 addressing.
+**Status: verified 2026-12-06** against 16 AWS VPC User Guide pages (listed in the lesson's
+`sources` and shown on every step page). Corrections made while verifying:
+- A new VPC is not "isolated by default" in general (the default VPC includes an internet
+  gateway, and the VPC wizard can add one) — the text now says *our* VPC has no gateway yet.
+- "Every instance has at least one security group" is not in the docs — replaced with the
+  documented fact that a new security group has no inbound rules.
+- NACL return traffic: the docs tie the ephemeral-port rule to direction — for a web server
+  receiving requests it is an **outbound** rule.
+- Public subnet = a subnet with a **direct** route to an internet gateway.
+- The route table is not a hop on the path (row 9 above).
 
 ---
 

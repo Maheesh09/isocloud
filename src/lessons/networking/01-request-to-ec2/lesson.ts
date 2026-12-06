@@ -1,9 +1,14 @@
 /**
  * Lesson 1 — How a request reaches your EC2 instance.
  *
- * DRAFT (roadmap task 5): written from the PLAN §9 outline so the step player has real data.
- * Every AWS claim and every source URL below must be verified against AWS documentation in
- * roadmap task 7 before this lesson ships.
+ * Verified against the AWS VPC User Guide on 2026-12-06 (roadmap task 7). Each AWS statement
+ * below matches the page noted next to it in `sources`; wording stays close to the docs.
+ * Re-verify if you change any claim.
+ *
+ * Teaching simplifications (visual only, stated correctly in the text):
+ * - Steps 4–5 show the request "stopping at the gateway". In reality, before the instance has a
+ *   public IPv4 address there is nothing on the internet the user can send it to.
+ * - The route table is not drawn as a block: it is not a hop on the path (step 9 says so).
  *
  * Scene: one straight request row at gy = 1.7, from the user (right) to the web server (left).
  * Nodes appear step by step via `show`; the single edge skips nodes that are not shown yet.
@@ -63,36 +68,40 @@ const lesson: Lesson = {
       flows: [{ edge: 'web', kind: 'dropped', stopAt: 'ec2' }],
     },
     {
+      // how-it-works, what-is-amazon-vpc, amazon-vpc-limits
       id: 'vpc',
       title: 'Your own network: the VPC',
       badge: 'build',
       text:
-        'The instance lives inside a **VPC**: your own private, isolated network in one AWS Region. ' +
-        'This one uses the address range `10.0.0.0/16`. A VPC you create starts with no connection to the internet, so the request still cannot get in.',
-      callout: { type: 'key-idea', text: 'Isolated by default. You decide what can get in.' },
+        'The instance lives inside a **VPC**: a virtual network dedicated to your AWS account, logically isolated from other networks. ' +
+        'Each VPC is created in one AWS Region. This one uses the address range `10.0.0.0/16`. ' +
+        'Our VPC has no internet gateway yet, so there is no path between it and the internet. The request still cannot get in.',
+      callout: { type: 'key-idea', text: 'Nothing on the internet can reach the instance until there is a path in. The next steps build that path.' },
       show: ['vpc'],
       nodes: { vpc: 'highlight' },
       flows: [{ edge: 'web', kind: 'dropped', stopAt: 'ec2' }],
     },
     {
+      // configure-subnets, vpc-ip-addressing
       id: 'subnet',
       title: 'A slice of the network: the subnet',
       badge: 'build',
       text:
-        'A **subnet** is a smaller slice of the VPC’s address range — here `10.0.1.0/24`. Each subnet lives in exactly one **Availability Zone**. ' +
-        'The instance sits in this subnet and gets a **private IP address** from it: `10.0.1.10`.',
+        'A **subnet** is a range of IP addresses in your VPC — here `10.0.1.0/24`. Each subnet must sit entirely within one **Availability Zone**. ' +
+        'When the instance launches in this subnet, it gets a **private IP address** from the subnet’s range: `10.0.1.10`.',
       show: ['subnet'],
       nodes: { subnet: 'highlight' },
       flows: [{ edge: 'web', kind: 'dropped', stopAt: 'ec2' }],
     },
     {
+      // VPC_Internet_Gateway, amazon-vpc-limits
       id: 'igw',
       title: 'A door to the internet',
       badge: 'build',
       text:
-        'An **internet gateway** lets traffic flow between the VPC and the internet. We attach one to the VPC. ' +
-        'The request now reaches the gateway — and stops there. A door is not enough: the subnet also needs a **route** that sends internet traffic through it.',
-      callout: { type: 'watch-out', text: 'A VPC can have only one internet gateway attached at a time.' },
+        'An **internet gateway** allows communication between your VPC and the internet. We attach one to the VPC. ' +
+        'The request still stops here. To use an internet gateway you must also configure routing: the subnet needs a **route** that sends internet traffic to it.',
+      callout: { type: 'watch-out', text: 'You can attach only one internet gateway to a VPC at a time.' },
       metrics: [
         { id: 'reach', label: 'Reachable', value: 'No', tone: 'bad' },
         { id: 'stops', label: 'Stops at', value: 'Internet gateway' },
@@ -102,26 +111,29 @@ const lesson: Lesson = {
       flows: [{ edge: 'web', kind: 'dropped', stopAt: 'igw' }],
     },
     {
+      // VPC_Route_Tables, subnet-route-tables, configure-subnets, vpc-ip-addressing
       id: 'route-table',
       title: 'A route to the gateway',
       badge: 'fix',
       text:
-        'Every subnet is associated with a **route table**. It already has a local route, `10.0.0.0/16 → local`, so resources inside the VPC can reach each other. ' +
-        'We add a second route: `0.0.0.0/0 → internet gateway`. A subnet whose route table has a route to an internet gateway is called a **public subnet**. ' +
-        'The request still stops at the gateway, though: the instance only has a private address.',
-      callout: { type: 'key-idea', text: '**Public subnet** = a subnet with a route to an internet gateway.' },
+        'Every subnet is associated with a **route table**: a set of rules, called routes, that decide where traffic from the subnet goes. ' +
+        'It already has a local route, `10.0.0.0/16 → local`, for communication within the VPC. ' +
+        'We add `0.0.0.0/0 → internet gateway` (`0.0.0.0/0` means all IPv4 addresses). A subnet with a direct route to an internet gateway is a **public subnet**. ' +
+        'The request still fails: the instance only has a private address, and private IPv4 addresses are not reachable over the internet.',
+      callout: { type: 'key-idea', text: '**Public subnet** = a subnet with a direct route to an internet gateway.' },
       nodes: { subnet: 'highlight', igw: 'highlight' },
       flows: [{ edge: 'web', kind: 'dropped', stopAt: 'igw' }],
     },
     {
+      // VPC_Internet_Gateway, vpc-ip-addressing
       id: 'public-ip',
       title: 'An address the internet can reach',
       badge: 'fix',
       text:
-        'To be reached from the internet, the instance needs a public address. We give it a **public IPv4 address** (an **Elastic IP** also works). ' +
-        'The internet gateway translates between that public address and the instance’s private one. ' +
+        'Instances in a public subnet need a **public IPv4 address** or an **Elastic IP address** to communicate with the internet. ' +
+        'We give the instance a public IPv4 address. The internet gateway provides one-to-one NAT for it, translating between the public address and the instance’s private one. ' +
         'Now the request gets through the gateway… and is stopped right at the instance.',
-      callout: { type: 'watch-out', text: 'Private addresses like `10.0.1.10` cannot be reached from the internet.' },
+      callout: { type: 'watch-out', text: 'Private IPv4 addresses like `10.0.1.10` are not reachable over the internet.' },
       metrics: [
         { id: 'reach', label: 'Reachable', value: 'No', tone: 'bad' },
         { id: 'stops', label: 'Stops at', value: 'The instance' },
@@ -130,16 +142,17 @@ const lesson: Lesson = {
       flows: [{ edge: 'web', kind: 'blocked', stopAt: 'ec2' }],
     },
     {
+      // vpc-security-groups, security-group-rules, infrastructure-security
       id: 'security-group',
       title: 'The instance’s firewall: security groups',
       badge: 'fix',
       text:
-        'Every instance has at least one **security group**: a firewall around the instance. Security groups only have **allow rules**, ' +
-        'and this one allowed no inbound web traffic, so the request was blocked. ' +
-        'We add an inbound rule: HTTPS (port `443`) from `0.0.0.0/0`. Now the request reaches the server, and the response goes back out.',
+        'A **security group** controls the traffic allowed to reach and leave the resources it is associated with — a virtual firewall at the instance level. ' +
+        'Our instance has a new security group, and a new security group has **no inbound rules**, so no inbound traffic is allowed. That is what blocked the request. ' +
+        'Security groups only have **allow rules**, so we add one: inbound HTTPS (port `443`) from `0.0.0.0/0`. Now the request reaches the server, and the response goes back out.',
       callout: {
         type: 'key-idea',
-        text: 'Security groups are **stateful**: if a request is allowed in, its response is allowed out automatically.',
+        text: 'Security groups are **stateful**: responses to allowed inbound traffic are allowed to leave, regardless of the outbound rules.',
       },
       metrics: [
         { id: 'reach', label: 'Reachable', value: 'Yes', tone: 'good' },
@@ -153,15 +166,17 @@ const lesson: Lesson = {
       ],
     },
     {
+      // vpc-network-acls, nacl-rules, default-network-acl, custom-network-acl
       id: 'nacl',
       title: 'The subnet’s filter: network ACLs',
       badge: 'build',
       text:
-        'There is one more filter, at the edge of the subnet: the **network ACL**. Network ACLs are **stateless**, and their numbered rules can **allow or deny**, checked in order from the lowest number. ' +
+        'There is one more filter, at the subnet level: the **network ACL**. Every subnet is associated with one; if you don’t choose, it uses the default network ACL. ' +
+        'Network ACLs are **stateless**, and each numbered rule can **allow or deny**. Rules are checked from the lowest number, and the first match applies. ' +
         'The default network ACL allows all traffic in and out, so nothing changes here.',
       callout: {
         type: 'watch-out',
-        text: 'A custom network ACL **denies everything** until you add rules. Because it is stateless, you must also allow the response going out (on ephemeral ports).',
+        text: 'A custom network ACL **blocks all traffic** until you add rules. Because it is stateless, a web server’s subnet also needs an **outbound** rule that allows the responses to the client’s ephemeral ports.',
       },
       show: ['nacl'],
       nodes: { nacl: 'highlight' },
@@ -171,15 +186,16 @@ const lesson: Lesson = {
       ],
     },
     {
+      // infrastructure-security, VPC_Route_Tables
       id: 'round-trip',
       title: 'The full round trip',
       badge: 'recap',
       text:
-        'Here is the whole trip. The request comes from the internet through the internet gateway, passes the network ACL at the subnet edge and the security group at the instance, ' +
+        'Here is the whole trip. The request comes from the internet through the internet gateway, passes the network ACL at the subnet level and the security group at the instance level, ' +
         'and reaches the web server. The response goes back the same way.',
       callout: {
         type: 'key-idea',
-        text: 'The route table is not a stop on the path. It is the map that tells traffic where to go.',
+        text: 'The route table is not a stop on the path. It is the set of rules that decides where traffic goes.',
       },
       flows: [
         { edge: 'web', kind: 'request', count: 2 },
@@ -192,19 +208,30 @@ const lesson: Lesson = {
       badge: 'recap',
       text:
         '**Five things** must all be right for the page to load: an internet gateway attached to the VPC; a `0.0.0.0/0` route to it in the subnet’s route table; ' +
-        'a public IP on the instance; a security group rule that allows the traffic; and a network ACL that allows it in and out. If any one is missing, the request stops.',
+        'a public IPv4 address (or Elastic IP address) on the instance; a security group rule that allows the traffic in; and a network ACL that allows it in and out. ' +
+        'If any one is missing, the request stops.',
       callout: { type: 'try-it', text: 'Go back to any step and watch where the dot stops.' },
     },
   ],
 
-  // To verify in roadmap task 7 (AWS VPC User Guide).
+  // All read and checked on 2026-12-06.
   sources: [
+    { title: 'What is Amazon VPC?', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html' },
     { title: 'How Amazon VPC works', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html' },
+    { title: 'Amazon VPC quotas', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html' },
     { title: 'Subnets for your VPC', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/configure-subnets.html' },
-    { title: 'Internet gateways', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html' },
-    { title: 'Route tables', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html' },
-    { title: 'Security groups', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html' },
-    { title: 'Network ACLs', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html' },
+    { title: 'IP addressing for your VPCs and subnets', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-ip-addressing.html' },
+    { title: 'Enable internet access for a VPC using an internet gateway', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html' },
+    { title: 'Configure route tables', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html' },
+    { title: 'Subnet route tables', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/subnet-route-tables.html' },
+    { title: 'Control traffic to your AWS resources using security groups', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html' },
+    { title: 'Security group rules', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html' },
+    { title: 'Default security groups for your VPCs', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/default-security-group.html' },
+    { title: 'Infrastructure security in Amazon VPC', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/infrastructure-security.html' },
+    { title: 'Control subnet traffic with network access control lists', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html' },
+    { title: 'Network ACL rules', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/nacl-rules.html' },
+    { title: 'Default network ACL for a VPC', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/default-network-acl.html' },
+    { title: 'Custom network ACLs for your VPC', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html' },
   ],
 };
 
