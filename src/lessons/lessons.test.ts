@@ -8,8 +8,9 @@ import { validateLesson } from '../engine/validate.ts';
 import { MODULES } from './modules.ts';
 import requestToEc2 from './networking/01-request-to-ec2/lesson.ts';
 import privateSubnetsNat from './networking/02-private-subnets-nat/lesson.ts';
+import sgVsNacl from './networking/03-security-groups-vs-nacls/lesson.ts';
 
-const lessons = [requestToEc2, privateSubnetsNat];
+const lessons = [requestToEc2, privateSubnetsNat, sgVsNacl];
 
 describe('lessons', () => {
   for (const lesson of lessons) {

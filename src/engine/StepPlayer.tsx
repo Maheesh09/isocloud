@@ -117,7 +117,7 @@ export function StepPlayer({ lesson, initialStep }: Readonly<StepPlayerProps>) {
   }, [goTo, replay, togglePause]);
 
   // Small screens: the stage pans sideways. Track whether it can scroll (then it must be
-  // keyboard-focusable) and bring this step's highlighted node into view.
+  // keyboard-focusable) and bring this step's highlighted (or blocked / failed) nodes into view.
   const canvas = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState(false);
   useEffect(() => {
@@ -132,7 +132,7 @@ export function StepPlayer({ lesson, initialStep }: Readonly<StepPlayerProps>) {
   useEffect(() => {
     const el = canvas.current;
     if (!el || el.scrollWidth <= el.clientWidth + 1) return;
-    const targets = el.querySelectorAll('[data-state="highlight"]');
+    const targets = el.querySelectorAll('[data-state="highlight"], [data-state="blocked"], [data-state="failed"]');
     if (targets.length === 0) return;
     const box = el.getBoundingClientRect();
     let left = Infinity;
