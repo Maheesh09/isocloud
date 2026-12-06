@@ -11,8 +11,11 @@ import privateSubnetsNat from './networking/02-private-subnets-nat/lesson.ts';
 import sgVsNacl from './networking/03-security-groups-vs-nacls/lesson.ts';
 import route53Dns from './networking/04-route53-dns/lesson.ts';
 import peeringEndpoints from './networking/05-peering-and-endpoints/lesson.ts';
+import ec2Basics from './compute/01-ec2-basics/lesson.ts';
+import loadBalancers from './compute/02-load-balancers/lesson.ts';
+import autoScaling from './compute/03-auto-scaling/lesson.ts';
 
-const lessons = [requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints];
+const lessons = [requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling];
 
 describe('lessons', () => {
   for (const lesson of lessons) {

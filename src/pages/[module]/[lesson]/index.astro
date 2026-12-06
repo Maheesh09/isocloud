@@ -44,7 +44,7 @@ const level = lesson.level.charAt(0).toUpperCase() + lesson.level.slice(1);
           {lesson.minutes} min
         </li>
         <li class="chip" style="--chip-bg: var(--cat-storage-top)">{level}</li>
-        <li class="chip" style="--chip-bg: var(--cat-networking-top)">{lesson.steps.length} short steps</li>
+        <li class="chip" style={`--chip-bg: var(--cat-${mod?.color ?? 'networking'}-top)`}>{lesson.steps.length} short steps</li>
       </ul>
       <div class="intro__learn card">
         <Outcomes outcomes={lesson.outcomes} />
