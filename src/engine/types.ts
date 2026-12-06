@@ -9,6 +9,7 @@ export type NodeKind =
   | 'region' | 'az' | 'vpc' | 'subnet'                       // plates
   | 'igw' | 'natgw' | 'route-table' | 'sg' | 'nacl'          // networking
   | 'route53' | 'dns'                                        // DNS (Route 53 name servers; any other DNS server)
+  | 'endpoint' | 'peering'                                   // private paths (VPC endpoint; VPC peering connection)
   | 'ec2' | 'alb' | 'asg' | 'lambda'                         // compute
   | 's3' | 'ebs' | 'rds' | 'dynamodb'                        // storage / db
   | 'sqs' | 'sns' | 'eventbridge' | 'cloudwatch';            // integration / ops

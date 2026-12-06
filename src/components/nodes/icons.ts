@@ -25,6 +25,8 @@ export const NODE_ICONS: Record<NodeKind, string | null> = {
   nacl: 'M4 5h16l-6 7v6l-4 2v-8L4 5Z', // filter funnel
   route53: 'M4 6h16M4 12h16M4 18h16M7 6v.01M7 12v.01M7 18v.01M13 6h4M13 12h4M13 18h4', // phone-book / directory listing
   dns: 'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 11v4M6 21v-3h12v3M6 18v-1M18 18v-1M12 15v3', // name server tree
+  endpoint: 'M4 12h6M14 12h6M10 8v8h4V8h-4ZM17 9l3 3-3 3', // plug: a private socket into a service
+  peering: 'M8 12a4 4 0 1 1-4-4M16 12a4 4 0 1 0 4-4M8 12h8', // two linked rings
 
   // compute
   ec2:

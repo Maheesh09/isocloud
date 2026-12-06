@@ -37,6 +37,8 @@ export const KIND_META: Record<NodeKind, KindMeta> = {
   nacl: { category: 'security', tag: 'NACL' },
   route53: { category: 'networking', tag: 'R53' },
   dns: { category: 'neutral', tag: 'DNS' },
+  endpoint: { category: 'networking', tag: 'VPCE' },
+  peering: { category: 'networking', tag: 'PCX' },
 
   ec2: { category: 'compute', tag: 'EC2' },
   alb: { category: 'compute', tag: 'ALB' },

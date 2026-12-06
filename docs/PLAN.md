@@ -162,6 +162,7 @@ export type NodeKind =
   | 'region' | 'az' | 'vpc' | 'subnet'                       // plates
   | 'igw' | 'natgw' | 'route-table' | 'sg' | 'nacl'          // networking
   | 'route53' | 'dns'                                        // DNS (Route 53 name servers; any other DNS server)
+  | 'endpoint' | 'peering'                                   // private paths (VPC endpoint; VPC peering connection)
   | 'ec2' | 'alb' | 'asg' | 'lambda'                         // compute
   | 's3' | 'ebs' | 'rds' | 'dynamodb'                        // storage / db
   | 'sqs' | 'sns' | 'eventbridge' | 'cloudwatch';            // integration / ops
@@ -303,7 +304,7 @@ lesson.ts (data) ──► StepPlayer (state: current step, playing, URL sync)
 | 9 | Deploy | Live on Vercel/Cloudflare | `chore: deploy configuration` |
 
 ### P1 — Networking module + launch
-- Lessons 2–5 of Networking (2–4 done: `private-subnets-nat`, `security-groups-vs-nacls`, `route53-dns`, verified 2026-12-06). ~~Home page~~ (done: hero with a live scene, how it works, lesson list — `src/pages/index.astro`), module page, progress sidebar, footer disclaimer.
+- Lessons 2–5 of Networking (all done: `private-subnets-nat`, `security-groups-vs-nacls`, `route53-dns`, `peering-and-endpoints`, verified 2026-12-06; lesson voice: plain, human, no dashes). ~~Home page~~ (done: hero with a live scene, how it works, lesson list — `src/pages/index.astro`), module page, progress sidebar, footer disclaimer.
 - README with GIF, CONTRIBUTING.md (how to add a lesson).
 - Launch: r/aws, r/devops, LinkedIn, Medium article "How I built IsoCloud".
 - **Gate:** only continue if real people use it (analytics: privacy-friendly, e.g. Plausible/Umami).

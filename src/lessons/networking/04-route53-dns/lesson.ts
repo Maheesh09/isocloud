@@ -25,7 +25,7 @@ const lesson: Lesson = {
   slug: 'route53-dns',
   order: 4,
   title: 'How DNS finds your server',
-  summary: 'Follow www.example.com from the address bar to an IP address — through a resolver, the DNS tree and Route 53 — and see why changes take time.',
+  summary: 'Follow www.example.com from the address bar to an IP address, through a resolver, the DNS tree and Route 53. Then see why changes take time.',
   minutes: 10,
   level: 'beginner',
   outcomes: [
@@ -33,7 +33,7 @@ const lesson: Lesson = {
     'The path: root → TLD → Route 53',
     'Hosted zones and A records',
     'How caching and TTL work',
-    'Why a DNS change can take time — and how to plan for it',
+    'Why a DNS change can take time, and how to plan for it',
   ],
 
   scene: {
@@ -66,9 +66,9 @@ const lesson: Lesson = {
       title: 'A name, not an address',
       badge: 'setup',
       text:
-        'A user types `www.example.com` into the browser and presses Enter. But computers on the internet find each other by **IP address**, not by name. ' +
-        'Before the browser can send a single request to your web server, it has to find out which address `www.example.com` stands for. That lookup is **DNS**.',
-      callout: { type: 'key-idea', text: 'DNS translates domain names into the IP addresses that computers use to talk to each other.' },
+        'Someone types `www.example.com` into their browser and presses Enter. But computers on the internet don’t find each other by name. They use **IP addresses**. ' +
+        'So before the browser can send anything to your web server, it has to find out which address `www.example.com` belongs to. That lookup is called **DNS**.',
+      callout: { type: 'key-idea', text: 'DNS turns domain names into the IP addresses that computers use to talk to each other.' },
       metrics: [
         { id: 'ip', label: 'IP address', value: 'Unknown', tone: 'bad' },
         { id: 'page', label: 'Page loads', value: 'No', tone: 'bad' },
@@ -81,9 +81,9 @@ const lesson: Lesson = {
       title: 'Ask the resolver',
       badge: 'build',
       text:
-        'The request for `www.example.com` goes to a **DNS resolver**, typically run by the user’s internet service provider. ' +
-        'The resolver is a go-between: it asks a sequence of name servers on the user’s behalf until it gets the answer — usually an IP address — and hands it back. ' +
-        'That is why it is also called a **recursive name server**.',
+        'First, the question goes to a **DNS resolver**. This is usually run by the person’s internet provider. ' +
+        'The resolver is a go-between. It asks one name server after another on their behalf until it gets the answer (usually an IP address), then hands it back. ' +
+        'That’s why it’s also called a **recursive name server**.',
       show: ['resolver'],
       nodes: { resolver: 'highlight' },
       flows: [{ edge: 'ask', kind: 'request' }],
@@ -94,8 +94,8 @@ const lesson: Lesson = {
       title: 'Start at the top: the root',
       badge: 'build',
       text:
-        'The resolver doesn’t know the answer yet, so it starts at the top of DNS: it forwards the request for `www.example.com` to a **DNS root name server**. ' +
-        'The root server doesn’t have the address either. It points the resolver one level down, towards the servers for `.com`.',
+        'The resolver doesn’t know the answer yet, so it starts at the very top of DNS. It sends the question to a **root name server**. ' +
+        'The root server doesn’t have the address either. It points the resolver one level down, to the servers that handle `.com`.',
       show: ['root'],
       nodes: { root: 'highlight' },
       flows: [
@@ -109,10 +109,10 @@ const lesson: Lesson = {
       title: 'One level down: .com',
       badge: 'build',
       text:
-        '`.com` is a **top-level domain** (TLD) — the last part of a domain name. The resolver forwards the request to a **TLD name server for .com**. ' +
+        '`.com` is a **top-level domain**, or TLD: the last part of a domain name. The resolver asks a **TLD name server for .com**. ' +
         'It replies with the names of the **four Route 53 name servers** for `example.com`. ' +
-        'The resolver caches them, so next time it can skip the root and TLD steps.',
-      callout: { type: 'key-idea', text: 'Route 53 gives every hosted zone four **authoritative name servers**: the servers with the definitive answers for that domain.' },
+        'The resolver remembers them, so next time it can skip the root and TLD steps.',
+      callout: { type: 'key-idea', text: 'Route 53 gives every hosted zone four **authoritative name servers**. These are the servers with the final, official answers for that domain.' },
       show: ['tld'],
       nodes: { tld: 'highlight' },
       flows: [
@@ -126,9 +126,9 @@ const lesson: Lesson = {
       title: 'Route 53 has the answer',
       badge: 'build',
       text:
-        'The resolver picks one of the Route 53 name servers and asks it. Route 53 looks in the **hosted zone** for `example.com` — a container for records — ' +
-        'finds the record for `www.example.com`, and returns its value: the web server’s IP address, `192.0.2.44`.',
-      callout: { type: 'key-idea', text: 'The record here is an **A record**: it routes traffic to a resource, such as a web server, using an IPv4 address.' },
+        'The resolver picks one of the Route 53 name servers and asks it. Route 53 looks in the **hosted zone** for `example.com`. (A hosted zone is simply a container for a domain’s records.) ' +
+        'It finds the record for `www.example.com` and sends back its value: your web server’s IP address, `192.0.2.44`.',
+      callout: { type: 'key-idea', text: 'This record is an **A record**. It points a name at a resource, like a web server, using an IPv4 address.' },
       show: ['r53'],
       nodes: { r53: 'highlight' },
       flows: [
@@ -142,9 +142,9 @@ const lesson: Lesson = {
       title: 'Now the browser can connect',
       badge: 'fix',
       text:
-        'The resolver returns the IP address to the browser. The browser sends its request for `www.example.com` to `192.0.2.44` — ' +
-        'here, a web server on an EC2 instance — and the server returns the page.',
-      callout: { type: 'key-idea', text: 'DNS only finds the address. The web request itself never goes through Route 53.' },
+        'The resolver passes the IP address back to the browser. Now the browser can send its request for `www.example.com` straight to `192.0.2.44`. ' +
+        'Here that’s a web server on an EC2 instance, and it sends back the page.',
+      callout: { type: 'key-idea', text: 'DNS only finds the address. The web request itself never passes through Route 53.' },
       metrics: [
         { id: 'ip', label: 'IP address', value: '192.0.2.44', tone: 'good' },
         { id: 'page', label: 'Page loads', value: 'Yes', tone: 'good' },
@@ -162,10 +162,10 @@ const lesson: Lesson = {
       title: 'Next time: the cache',
       badge: 'build',
       text:
-        'The resolver **caches** the IP address for an amount of time that you choose: the record’s **TTL** (time to live), in seconds. ' +
-        'Until it expires, the next user who asks gets the answer straight from the resolver — no trip to the root, the TLD or Route 53. ' +
-        'The Route 53 name servers themselves are typically cached for two days.',
-      callout: { type: 'key-idea', text: '**TTL** = how long a resolver may keep a record’s value before asking Route 53 for the current one.' },
+        'The resolver **remembers** (caches) the IP address for a while. How long is up to you: it’s the record’s **TTL**, short for time to live, in seconds. ' +
+        'Until it runs out, the next person who asks gets the answer straight from the resolver. No trip to the root, the TLD or Route 53. ' +
+        'The Route 53 name servers themselves are usually remembered for two days.',
+      callout: { type: 'key-idea', text: '**TTL** is how long a resolver can keep a record’s answer before it has to ask Route 53 again.' },
       nodes: { resolver: 'highlight' },
       flows: [
         { edge: 'ask', kind: 'request' },
@@ -180,9 +180,9 @@ const lesson: Lesson = {
       badge: 'break',
       text:
         'You move the site to a **new server** at `192.0.2.99`, update the A record in Route 53, and shut the old server down. ' +
-        'But the resolver still has `192.0.2.44` in its cache, so it keeps sending users to the old address until the TTL runs out. ' +
-        'Recursive resolvers use the values in their cache before they ask Route 53 for the latest information.',
-      callout: { type: 'watch-out', text: 'The longer the TTL, the longer a change — such as a new IP address — takes to reach users.' },
+        'But the resolver still has `192.0.2.44` saved, so it keeps sending people to the old address until the TTL runs out. ' +
+        'Resolvers use their saved answer until then, and only after that do they ask Route 53 for the latest one.',
+      callout: { type: 'watch-out', text: 'The longer the TTL, the longer a change (like a new IP address) takes to reach people.' },
       metrics: [
         { id: 'ip', label: 'IP address', value: '192.0.2.44 (old)', tone: 'bad' },
         { id: 'page', label: 'Page loads', value: 'No', tone: 'bad' },
@@ -200,11 +200,11 @@ const lesson: Lesson = {
       title: 'Fix it: plan the TTL',
       badge: 'fix',
       text:
-        'Once the TTL expires, the resolver asks Route 53 again, gets `192.0.2.99`, and users reach the new server. ' +
-        'To make the wait short next time, lower the TTL **before** you make a change.',
+        'Once the TTL runs out, the resolver asks Route 53 again, gets `192.0.2.99`, and people reach the new server. ' +
+        'To keep that wait short next time, lower the TTL **before** you make a change.',
       callout: {
         type: 'watch-out',
-        text: 'When you change a domain that is already in use, AWS recommends a shorter TTL first, such as **300 seconds**, and increasing it after you confirm the new settings are correct.',
+        text: 'When you change a domain that’s already in use, AWS suggests setting a short TTL first, like **300 seconds**, and raising it again once you’ve confirmed everything works.',
       },
       metrics: [
         { id: 'ip', label: 'IP address', value: '192.0.2.99', tone: 'good' },
@@ -225,12 +225,12 @@ const lesson: Lesson = {
       title: 'The whole lookup',
       badge: 'recap',
       text:
-        'Browser → **resolver** → **root** name server → **.com TLD** name server → **Route 53**, which answers from the hosted zone. ' +
-        'The resolver returns the IP address and caches it for the record’s **TTL**; only then does the browser connect to your server. ' +
-        'If the site moves, users follow only after their resolver’s cached answer expires.',
+        'Browser, then **resolver**, then **root** name server, then **.com TLD** name server, then **Route 53**, which answers from the hosted zone. ' +
+        'The resolver hands back the IP address and keeps it for the record’s **TTL**. Only then does the browser connect to your server. ' +
+        'If the site moves, people only follow once their resolver’s saved answer runs out.',
       callout: {
         type: 'try-it',
-        text: 'For AWS resources such as a load balancer, use an **alias record**: unlike a CNAME, it can sit at the zone apex (`example.com`), and Route 53 doesn’t charge for alias queries to AWS resources.',
+        text: 'Pointing at an AWS resource like a load balancer? Use an **alias record**. Unlike a CNAME record, it works at the zone apex (plain `example.com`), and Route 53 doesn’t charge for alias queries to AWS resources.',
       },
       nodes: { ec2: 'hidden' },
     },

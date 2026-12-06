@@ -23,12 +23,12 @@ const lesson: Lesson = {
   slug: 'security-groups-vs-nacls',
   order: 3,
   title: 'Security groups vs network ACLs',
-  summary: 'Two firewalls guard your server. See how they differ — stateful vs stateless, allow vs deny, and why rule order matters.',
+  summary: 'Two firewalls guard your server. See how they differ: one remembers and one forgets, one can only allow and one can also deny. And why rule order matters.',
   minutes: 10,
   level: 'beginner',
   outcomes: [
     'Instance level vs subnet level',
-    'Stateful vs stateless — and why replies get blocked',
+    'Stateful vs stateless, and why replies get blocked',
     'What ephemeral ports are',
     'How to block one bad address',
     'How rules are evaluated, and why rule numbers matter',
@@ -67,10 +67,10 @@ const lesson: Lesson = {
       title: 'Two firewalls',
       badge: 'setup',
       text:
-        'Here is the web server from lesson 1. It works: requests come in and responses go back out. ' +
+        'This is the web server from lesson 1, and it works. Requests come in, responses go out. ' +
         'On the way, traffic passes **two filters**: a **network ACL** and a **security group**. ' +
-        'They look alike, but they behave very differently — and mixing them up is a classic way to break a working server.',
-      callout: { type: 'key-idea', text: 'Watch where each dot stops. The difference between the two filters shows up there.' },
+        'They sound alike, but they behave very differently. Mixing them up is a classic way to break a server that was working fine.',
+      callout: { type: 'key-idea', text: 'Keep an eye on where each dot stops. That’s where the difference shows.' },
       metrics: [{ id: 'page', label: 'Page loads', value: 'Yes', tone: 'good' }],
       flows: [
         { edge: 'web', kind: 'request' },
@@ -83,10 +83,10 @@ const lesson: Lesson = {
       title: 'Instance level vs subnet level',
       badge: 'build',
       text:
-        'A **security group** works at the **instance level**: it applies to all instances associated with it. ' +
-        'A **network ACL** works at the **subnet level**: it applies to all instances in the subnets it is associated with. ' +
-        'Its rules are checked when traffic **enters and leaves the subnet**, not as traffic is routed within the subnet.',
-      callout: { type: 'key-idea', text: 'Every subnet must be associated with a network ACL. If you don’t pick one, it uses the **default network ACL**.' },
+        'A **security group** works at the **instance level**. It applies to every instance you attach it to. ' +
+        'A **network ACL** works at the **subnet level**. It applies to every instance in the subnets it’s linked to. ' +
+        'Its rules are checked when traffic **enters or leaves the subnet**, not when traffic moves around inside it.',
+      callout: { type: 'key-idea', text: 'Every subnet has to be linked to a network ACL. If you don’t choose one, it gets the **default network ACL**.' },
       nodes: { sg: 'highlight', nacl: 'highlight' },
       flows: [
         { edge: 'web', kind: 'request' },
@@ -100,11 +100,11 @@ const lesson: Lesson = {
       badge: 'build',
       text:
         'Our security group has one inbound rule: allow HTTPS (port `443`) from `0.0.0.0/0`. ' +
-        'Security groups are **stateful**: responses to allowed inbound traffic are allowed to leave the instance, **regardless of the outbound rules**. ' +
-        'So you only have to think about one direction: who may come in.',
+        'Security groups are **stateful**, which means they remember. If a request was allowed in, its response is allowed back out, **whatever the outbound rules say**. ' +
+        'So you only need to think about one direction: who’s allowed in.',
       callout: {
         type: 'key-idea',
-        text: 'A new security group has **no inbound rules** (nothing gets in) and one **outbound rule that allows all** outbound traffic.',
+        text: 'A new security group starts with **no inbound rules** (nothing gets in) and one **outbound rule that allows everything** out.',
       },
       nodes: { sg: 'highlight' },
       flows: [
@@ -118,10 +118,10 @@ const lesson: Lesson = {
       title: 'Network ACLs forget',
       badge: 'break',
       text:
-        'Now we swap the default network ACL for a **custom** one with a single inbound rule: allow HTTPS (port `443`) from `0.0.0.0/0`. ' +
-        'The request gets in… but the response never leaves. Network ACLs are **stateless**: responses to allowed inbound traffic are **not** automatically allowed. ' +
-        'Every network ACL ends with an asterisk (`*`) rule that denies any packet no other rule matched — and no outbound rule matches the response.',
-      callout: { type: 'watch-out', text: 'With a network ACL, return traffic must be explicitly allowed. For every rule you add, you need a rule that allows the response.' },
+        'Now we swap the default network ACL for a **custom** one. It has a single inbound rule: allow HTTPS (port `443`) from `0.0.0.0/0`. ' +
+        'The request gets in… but the response never leaves. Network ACLs are **stateless**, which means they forget. A response is **not** let out just because its request was let in. ' +
+        'Every network ACL ends with a catch-all rule, marked `*`, that denies anything no other rule matched. No outbound rule matches the response, so it’s denied.',
+      callout: { type: 'watch-out', text: 'With a network ACL, you have to allow return traffic yourself. For every rule you add, you need a matching rule that lets the response through.' },
       metrics: [
         { id: 'page', label: 'Page loads', value: 'No', tone: 'bad' },
         { id: 'stops', label: 'Stops at', value: 'Network ACL (out)' },
@@ -138,10 +138,10 @@ const lesson: Lesson = {
       title: 'Where the reply goes: ephemeral ports',
       badge: 'fix',
       text:
-        'The response isn’t sent to port `443`. It goes to a port the **client** picked for this connection, called an **ephemeral port**. ' +
-        'The range depends on the client: many Linux kernels use `32768-61000`, Windows Server 2008 and later use `49152-65535`, and NAT gateways and Elastic Load Balancing use `1024-65535`. ' +
-        'To cover the different clients, we add an **outbound** rule: allow TCP ports `1024-65535` to `0.0.0.0/0`. The page loads again.',
-      callout: { type: 'watch-out', text: 'An outbound rule for port `443` alone would not help: the response is going to the client’s ephemeral port.' },
+        'Here’s the catch: the response isn’t sent to port `443`. It goes to a port the **client** picked for this connection, called an **ephemeral port**. ' +
+        'Which port depends on the client. Many Linux systems use `32768-61000`, Windows Server 2008 and later use `49152-65535`, and NAT gateways and Elastic Load Balancing use `1024-65535`. ' +
+        'To cover all of them, we add an **outbound** rule that allows TCP ports `1024-65535` to `0.0.0.0/0`. The page loads again.',
+      callout: { type: 'watch-out', text: 'An outbound rule for port `443` alone wouldn’t help. The response is heading to the client’s ephemeral port, not to 443.' },
       metrics: [{ id: 'page', label: 'Page loads', value: 'Yes', tone: 'good' }],
       nodes: { nacl: 'highlight' },
       flows: [
@@ -155,9 +155,9 @@ const lesson: Lesson = {
       title: 'An unwanted visitor',
       badge: 'problem',
       text:
-        'Your logs show one address, `203.0.113.7`, flooding the site with junk requests. You want to block just that address. ' +
-        'Can the security group do it? No: security groups have **allow rules, but not deny rules**. ' +
-        'Our rule allows `443` from `0.0.0.0/0`, and that includes the bad address.',
+        'Your logs show one address, `203.0.113.7`, flooding the site with junk requests. You want to block just that one address. ' +
+        'Can the security group do it? No. Security groups only have **allow rules**. There’s no such thing as a deny rule. ' +
+        'And our rule allows `443` from `0.0.0.0/0`, which includes the bad address.',
       metrics: [
         { id: 'page', label: 'Page loads', value: 'Yes', tone: 'good' },
         { id: 'bad', label: 'Bad client', value: 'Allowed', tone: 'bad' },
@@ -175,10 +175,10 @@ const lesson: Lesson = {
       title: 'A deny rule, in the right place',
       badge: 'fix',
       text:
-        'Network ACL rules can **allow or deny**. Each rule has a number, and rules are evaluated **starting with the lowest number**: ' +
-        'as soon as a rule matches, it applies, whatever any higher-numbered rule says. ' +
-        'Our allow rule is number `100`, so we add rule `90`: **deny** all traffic from `203.0.113.7/32`. The bad client is stopped at the subnet edge; everyone else gets through.',
-      callout: { type: 'key-idea', text: 'Network ACLs work well as a secondary control — for example, to deny a specific subset of traffic.' },
+        'Network ACL rules can **allow or deny**. Each rule has a number, and they’re checked **from the lowest number up**. ' +
+        'The first rule that matches wins, no matter what the higher-numbered rules say. ' +
+        'Our allow rule is number `100`, so we add rule `90`: **deny** all traffic from `203.0.113.7/32`. The bad client gets stopped at the edge of the subnet, and everyone else gets through.',
+      callout: { type: 'key-idea', text: 'This is where network ACLs shine: as a second line of defence, for example to deny one specific slice of traffic.' },
       metrics: [
         { id: 'page', label: 'Page loads', value: 'Yes', tone: 'good' },
         { id: 'bad', label: 'Bad client', value: 'Blocked', tone: 'good' },
@@ -197,10 +197,10 @@ const lesson: Lesson = {
       badge: 'break',
       text:
         'A teammate rebuilds the network ACL and gives the deny rule number `110` instead of `90`. ' +
-        'Now rule `100` (allow `443` from anywhere) matches the bad traffic first, the rule is applied, and rule `110` is never evaluated. The bad client is back.',
+        'Now rule `100` (allow `443` from anywhere) matches the bad traffic first. It wins, and rule `110` never even gets a look. The bad client is back.',
       callout: {
         type: 'watch-out',
-        text: 'Number rules in steps — for example, 10 or 100 apart — so you can insert a new rule in the right place later. Rule numbers run from 1 to 32766.',
+        text: 'Leave gaps between rule numbers, like 10 or 100 apart, so you can slot a new rule into the right place later. Rule numbers go from 1 to 32766.',
       },
       metrics: [
         { id: 'page', label: 'Page loads', value: 'Yes', tone: 'good' },
@@ -212,12 +212,12 @@ const lesson: Lesson = {
     {
       // infrastructure-security, security-group-rules
       id: 'no-order',
-      title: 'Fix it — and how security groups decide',
+      title: 'Fix it, and how security groups decide',
       badge: 'fix',
       text:
-        'We renumber the deny rule to `90`, and the bad client is blocked again. ' +
-        'Security groups don’t work this way: their rules have no numbers. A security group **evaluates all rules** before deciding whether to allow traffic. ' +
-        'If several security groups are attached, their rules are combined into a single set.',
+        'We change the deny rule back to `90`, and the bad client is blocked again. ' +
+        'Security groups don’t work like this at all. Their rules have no numbers. A security group looks at **all its rules** before deciding whether to let traffic through. ' +
+        'And if you attach several security groups, their rules are simply combined into one set.',
       metrics: [
         { id: 'page', label: 'Page loads', value: 'Yes', tone: 'good' },
         { id: 'bad', label: 'Bad client', value: 'Blocked', tone: 'good' },
@@ -235,8 +235,8 @@ const lesson: Lesson = {
       title: 'Side by side',
       badge: 'recap',
       text:
-        '**Security group:** instance level · allow rules only · evaluates all rules · stateful, so return traffic is allowed automatically. ' +
-        '**Network ACL:** subnet level · allow and deny rules · evaluated in order, lowest number first, until one matches · stateless, so return traffic must be allowed explicitly.',
+        '**Security group:** works on the instance. Allow rules only. Looks at all its rules. Stateful, so replies are let back out automatically. ' +
+        '**Network ACL:** works on the subnet. Allow and deny rules. Checks rules in order, lowest number first, until one matches. Stateless, so you have to allow replies yourself.',
       callout: { type: 'try-it', text: 'Go back to step 4 and watch the response bounce off the network ACL on its way out.' },
     },
   ],
