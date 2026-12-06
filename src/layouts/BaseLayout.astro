@@ -1,0 +1,38 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'See how the cloud works inside. Free, no-login visual lessons.',
+} = Astro.props;
+
+const fonts =
+  'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800' +
+  '&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400' +
+  '&family=Martian+Mono:wght@400..600&display=swap';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fonts} />
+    <title>{title} · IsoCloud</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to lesson</a>
+    <slot />
+  </body>
+</html>

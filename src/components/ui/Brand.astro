@@ -1,0 +1,47 @@
+---
+/** Wordmark: a small isometric cube (top face in highlighter) + "IsoCloud". */
+---
+
+<a class="brand" href="/" aria-label="IsoCloud home">
+  <svg class="brand__mark" viewBox="0 0 28 28" aria-hidden="true">
+    <path class="brand__top" d="M14 3 26 9.5 14 16 2 9.5Z" />
+    <path class="brand__left" d="M2 9.5 14 16v10L2 19.5Z" />
+    <path class="brand__right" d="M26 9.5 14 16v10l12-6.5Z" />
+  </svg>
+  <span class="brand__word">IsoCloud</span>
+</a>
+
+<style>
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .brand__mark {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .brand__mark path {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .brand__top {
+    fill: var(--marker);
+  }
+  .brand__left {
+    fill: var(--surface);
+  }
+  .brand__right {
+    fill: var(--ink);
+  }
+  .brand__word {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: var(--text-md);
+    letter-spacing: -0.02em;
+  }
+</style>

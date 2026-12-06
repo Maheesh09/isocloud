@@ -1,0 +1,353 @@
+---
+/**
+ * Lesson layout shell: course nav | scene column | step panel.
+ * Pure layout — every region is a named slot filled by the page.
+ *
+ * ≥1180px  three columns.
+ * <1180px  nav becomes a drawer (native popover, no JS); scene + panel side by side.
+ * <760px   one column: scene on top, step panel below.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Brand from '../components/ui/Brand.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="lesson">
+    <header class="topbar">
+      <Brand />
+      <button class="btn btn--ghost topbar__menu" popovertarget="course-nav" aria-controls="course-nav">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+          <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        Lessons
+      </button>
+    </header>
+
+    <nav id="course-nav" class="nav" popover aria-label="Course">
+      <div class="nav__head">
+        <Brand />
+        <button class="btn btn--ghost nav__close" popovertarget="course-nav" popovertargetaction="hide">
+          <span class="visually-hidden">Close lessons</span>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div class="nav__body">
+        <slot name="nav" />
+      </div>
+    </nav>
+
+    <main id="main" class="main">
+      <div class="main__header">
+        <slot name="header" />
+      </div>
+
+      <div class="main__bar">
+        <div class="main__metrics"><slot name="metrics" /></div>
+        <div class="main__controls"><slot name="controls" /></div>
+      </div>
+
+      <section class="stage" aria-label="Scene">
+        <div class="stage__canvas">
+          <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+          <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+          <slot name="stage" />
+        </div>
+        <div class="stage__legend"><slot name="legend" /></div>
+      </section>
+
+      <div class="main__timeline"><slot name="timeline" /></div>
+    </main>
+
+    <aside class="panel" aria-label="Step">
+      <slot name="panel" />
+    </aside>
+
+    <footer class="footer">
+      <p>
+        IsoCloud is free and open source. Not affiliated with or endorsed by Amazon Web Services.
+      </p>
+    </footer>
+  </div>
+</BaseLayout>
+
+<style>
+  /* ---------- Grid ---------- */
+  .lesson {
+    display: grid;
+    grid-template-columns: var(--nav-w) minmax(0, 1fr) var(--panel-w);
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      'nav main panel'
+      'nav footer footer';
+    min-height: 100dvh;
+  }
+
+  .topbar {
+    display: none;
+  }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    grid-area: nav;
+    /* reset UA popover styles; on desktop the nav is a normal column */
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    inset: 0 auto auto auto;
+    width: auto;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    color: var(--ink);
+    background: var(--paper);
+    border: 0;
+    border-inline-end: var(--rule-w) solid var(--ink);
+  }
+  .nav__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-h);
+    padding: 0 var(--space-4);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+  .nav__close {
+    display: none;
+    padding: 0 var(--space-2);
+  }
+  .nav__body {
+    flex: 1;
+    padding: var(--space-5) var(--space-4);
+  }
+
+  /* ---------- Main (scene column) ---------- */
+  .main {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-5) var(--gutter) var(--space-4);
+  }
+  .main__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .main__metrics {
+    flex: 1 1 22rem;
+    min-width: 0;
+  }
+  .main__controls {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  /* ---------- Stage: the drafting well with an isometric grid ---------- */
+  .stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(18rem, 52vh, 40rem);
+    background: var(--paper-sunken);
+    border: var(--rule-w) solid var(--ink);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-print);
+    overflow: hidden;
+    isolation: isolate;
+  }
+  /* 2:1 isometric diamond grid, matches TILE_W:TILE_H = 2:1 in the engine.
+     Drawn as a mask so the line colour comes from a token (themeable). */
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--grid-line);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M0 16 32 0 64 16 32 32Z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
+      center / 64px 32px repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M0 16 32 0 64 16 32 32Z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
+      center / 64px 32px repeat;
+  }
+  /* soft vignette so the grid fades toward the edges */
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse at center, transparent 45%, var(--paper-sunken) 100%);
+    pointer-events: none;
+  }
+  .stage__canvas {
+    position: relative;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+  }
+  .stage__legend {
+    padding: var(--space-2) var(--space-4);
+    border-top: var(--hairline) solid var(--rule-strong);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+  }
+  .stage__legend:empty {
+    display: none;
+  }
+  /* drafting registration marks */
+  .stage__corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--ink-3);
+    border-style: solid;
+    border-width: 0;
+    z-index: var(--z-stage-ui);
+    pointer-events: none;
+  }
+  .stage__corner--tl { top: 10px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
+  .stage__corner--tr { top: 10px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
+  .stage__corner--bl { bottom: 10px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+  .stage__corner--br { bottom: 10px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+  /* ---------- Step panel ---------- */
+  .panel {
+    grid-area: panel;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: auto;
+    padding: var(--space-5);
+    background: var(--surface);
+    border-inline-start: var(--rule-w) solid var(--ink);
+  }
+
+  /* ---------- Footer ---------- */
+  .footer {
+    grid-area: footer;
+    padding: var(--space-3) var(--gutter);
+    border-top: var(--hairline) solid var(--rule);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+
+  /* ---------- Load-in: staggered reveal (disabled by reduced motion in global.css) ---------- */
+  .nav,
+  .main__header,
+  .main__bar,
+  .stage,
+  .main__timeline,
+  .panel {
+    animation: rise var(--dur-slow) var(--ease-out) both;
+  }
+  .main__header { animation-delay: 40ms; }
+  .main__bar { animation-delay: 90ms; }
+  .stage { animation-delay: 140ms; }
+  .main__timeline { animation-delay: 200ms; }
+  .panel { animation-delay: 240ms; }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  /* ---------- < 1180px: nav becomes a drawer ---------- */
+  @media (max-width: 1179.98px) {
+    .lesson {
+      grid-template-columns: minmax(0, 1fr) var(--panel-w);
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas:
+        'topbar topbar'
+        'main panel'
+        'footer footer';
+    }
+    .topbar {
+      grid-area: topbar;
+      position: sticky;
+      top: 0;
+      z-index: var(--z-header);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: var(--header-h);
+      padding: 0 var(--gutter);
+      background: var(--paper);
+      border-bottom: var(--rule-w) solid var(--ink);
+    }
+    .panel {
+      top: var(--header-h);
+      height: calc(100dvh - var(--header-h));
+    }
+    .nav {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(var(--nav-w) + 2rem, 88vw);
+      height: 100dvh;
+      box-shadow: var(--shadow-soft);
+      animation: none;
+    }
+    .nav:not(:popover-open) {
+      display: none;
+    }
+    .nav:popover-open {
+      animation: slide-in var(--dur-base) var(--ease-out);
+    }
+    .nav::backdrop {
+      background: rgb(10 16 32 / 0.45);
+    }
+    .nav__close {
+      display: inline-flex;
+    }
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* ---------- < 760px: single column ---------- */
+  @media (max-width: 759.98px) {
+    .lesson {
+      --gutter: var(--space-4);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
+      grid-template-areas:
+        'topbar'
+        'main'
+        'panel'
+        'footer';
+    }
+    .main {
+      padding-top: var(--space-4);
+    }
+    .stage {
+      min-height: clamp(16rem, 62vw, 24rem);
+    }
+    .panel {
+      position: static;
+      height: auto;
+      overflow: visible;
+      padding: var(--space-5) var(--gutter);
+      border-inline-start: 0;
+      border-top: var(--rule-w) solid var(--ink);
+    }
+  }
+</style>

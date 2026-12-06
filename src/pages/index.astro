@@ -1,16 +1,286 @@
 ---
+/**
+ * TEMPORARY: previews the lesson layout shell with placeholder regions.
+ * Replaced by the real home page (P1) and /[module]/[lesson]/[step] routes (task 5).
+ */
+import LessonLayout from '../layouts/LessonLayout.astro';
+
+const lessons = [
+  'Request to EC2',
+  'Public vs private subnets & NAT',
+  'Security groups vs NACLs',
+  'Route 53 DNS',
+  'VPC peering & endpoints',
+];
+const categories = [
+  'compute',
+  'networking',
+  'storage',
+  'database',
+  'security',
+  'integration',
+  'management',
+] as const;
+const steps = Array.from({ length: 10 }, (_, i) => i + 1);
+const current = 1;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<LessonLayout title="Layout preview">
+  <Fragment slot="nav">
+    <p class="label">Module 02</p>
+    <h2 class="nav-module">Networking</h2>
+    <ol class="nav-lessons">
+      {
+        lessons.map((name, i) => (
+          <li>
+            <a href="#" aria-current={i === 0 ? 'page' : undefined}>
+              <span class="nav-num">{String(i + 1).padStart(2, '0')}</span>
+              <span>{name}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </Fragment>
+
+  <Fragment slot="header">
+    <p class="label">Networking / Lesson 01</p>
+    <h1 class="lesson-title">How a request reaches your EC2 instance</h1>
+    <p class="lesson-meta mono">~10 min · Beginner</p>
+  </Fragment>
+
+  <Fragment slot="metrics">
+    <ul class="ph-metrics" aria-label="Metrics (placeholder)">
+      <li class="ph-metric"><span class="label">Metric</span><strong>—</strong></li>
+      <li class="ph-metric"><span class="label">Metric</span><strong>—</strong></li>
+      <li class="ph-metric"><span class="label">Metric</span><strong>—</strong></li>
+    </ul>
+  </Fragment>
+
+  <Fragment slot="controls">
+    <button class="btn" disabled>Replay</button>
+    <button class="btn" disabled>Pause</button>
+  </Fragment>
+
+  <Fragment slot="stage">
+    <p class="ph-stage label">Isometric scene · fig. 01</p>
+  </Fragment>
+
+  <Fragment slot="legend">
+    <ul class="legend">
+      {
+        categories.map((c) => (
+          <li>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M8 1.5 14.5 5 8 8.5 1.5 5Z" style={`fill: var(--cat-${c}-top)`} />
+              <path d="M1.5 5 8 8.5v6L1.5 11Z" style={`fill: var(--cat-${c}-left)`} />
+              <path d="M14.5 5 8 8.5v6l6.5-3.5Z" style={`fill: var(--cat-${c}-right)`} />
+            </svg>
+            <span>{c}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Fragment>
+
+  <Fragment slot="timeline">
+    <ol class="timeline" aria-label="Steps (placeholder)">
+      {
+        steps.map((n) => (
+          <li class:list={['timeline__step', { 'is-current': n === current }]}>
+            <span>{n}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </Fragment>
+
+  <Fragment slot="panel">
+    <div class="panel-head">
+      <p class="label">Step {current} / {steps.length}</p>
+      <span class="badge">setup</span>
+    </div>
+    <h2 class="step-title">Step title goes here</h2>
+    <p class="step-text">
+      Step text goes here. Every step must make sense as text alone, without the animation.
+    </p>
+    <div class="callout">
+      <p class="label">Key idea</p>
+      <p>Callout text goes here.</p>
+    </div>
+    <div class="panel-nav">
+      <button class="btn" disabled>← Back</button>
+      <button class="btn btn--primary" disabled>Next →</button>
+    </div>
+  </Fragment>
+</LessonLayout>
+
+<style>
+  /* Placeholder styling only — real components arrive in task 6. */
+  .nav-module {
+    margin: var(--space-1) 0 var(--space-4);
+    font-size: var(--text-lg);
+  }
+  .nav-lessons {
+    list-style: none;
+    display: grid;
+    gap: var(--space-1);
+  }
+  .nav-lessons a {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-2);
+    border-radius: var(--radius-xs);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+    color: var(--ink-2);
+  }
+  .nav-lessons a:hover {
+    color: var(--ink);
+    background: var(--paper-sunken);
+  }
+  .nav-lessons a[aria-current='page'] {
+    color: var(--marker-ink);
+    font-weight: 700;
+    background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%);
+  }
+  .nav-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    padding-top: 0.2em;
+    opacity: 0.7;
+  }
+
+  .lesson-title {
+    margin: var(--space-1) 0;
+    font-size: var(--text-2xl);
+    max-width: 24ch;
+  }
+  .lesson-meta {
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+  }
+
+  .ph-metrics {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .ph-metric {
+    display: grid;
+    min-width: 8rem;
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface);
+    border: var(--hairline) solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+  }
+  .ph-metric strong {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-size: var(--text-md);
+  }
+
+  .ph-stage {
+    padding: var(--space-2) var(--space-3);
+    border: var(--hairline) dashed var(--rule-strong);
+    background: var(--paper-sunken);
+  }
+
+  .legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--ink-2);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .timeline {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: var(--space-2) 2px;
+  }
+  .timeline__step {
+    display: flex;
+    align-items: center;
+    flex: 1 0 auto;
+  }
+  .timeline__step:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    min-width: var(--space-3);
+    height: var(--rule-w);
+    background: var(--rule-strong);
+  }
+  .timeline__step span {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    border: var(--rule-w) solid var(--rule-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+  .timeline__step.is-current span {
+    border-color: var(--ink);
+    background: var(--marker);
+    color: var(--marker-ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-print-sm);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge {
+    padding: 0.1rem var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    border: var(--hairline) solid var(--ink);
+    border-radius: var(--radius-pill);
+  }
+  .step-title {
+    margin: var(--space-3) 0 var(--space-3);
+    font-size: var(--text-xl);
+  }
+  .step-text {
+    color: var(--ink-2);
+  }
+  .callout {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    background: var(--tone-info-bg);
+    border-inline-start: 4px solid var(--tone-info);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+  .callout .label {
+    color: var(--tone-info);
+  }
+  .panel-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: auto;
+    padding-top: var(--space-6);
+  }
+</style>
