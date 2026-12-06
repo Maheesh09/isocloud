@@ -1,21 +1,31 @@
 import './scene.css';
 import { useId } from 'react';
 import { Block } from './Block.tsx';
+import { EdgeLayer, type EdgeDraw } from './EdgeLayer.tsx';
+import { FlowLayer, type DotSpec } from './FlowLayer.tsx';
 import { Plate } from './Plate.tsx';
 import { sortByDepth } from './depth.ts';
+import { MAX_DOTS, cycleSeconds } from './flow.ts';
 import { bounds, footprint, project } from './iso.ts';
 import { KIND_META } from './kinds.ts';
 import { pillBox, pillCorners, type PillBox } from './labels.ts';
 import { withElevation } from './layout.ts';
+import { edgeNodeIds, resolvePath } from './paths.ts';
 import { blockPrism, platePrism, prismPoints, PLATE_T } from './shapes.ts';
-import type { NodeState, SceneNode } from './types.ts';
+import type { Flow, NodeState, SceneEdge, SceneNode } from './types.ts';
 
 interface SceneProps {
   nodes: readonly SceneNode[];
+  edges?: readonly SceneEdge[];
+  /** Flows to animate (this step's). */
+  flows?: readonly Flow[];
   /** State overrides by node id (default 'normal'). 'hidden' nodes are not drawn. */
   states?: Readonly<Record<string, NodeState>>;
   /** Text alternative for the whole picture. */
   label: string;
+  paused?: boolean;
+  /** Change to restart all flows from the beginning (replay). */
+  runKey?: string | number;
 }
 
 /** Room around the drawing, px. */
@@ -26,20 +36,35 @@ const MAX_SCALE = 1.4;
 const PLATE_LABEL_INSET = 0.35;
 /** Block pad: full tile, very slightly inset. */
 const PAD_INSET = 0.02;
+/** Gap between dots of the same flow, as a fraction of a cycle. */
+const DOT_SPACING = 0.2;
 
-/** Static isometric scene: plates and blocks, depth-sorted, with name pills above everything. */
-export function Scene({ nodes, states = {}, label }: Readonly<SceneProps>) {
+/**
+ * Isometric scene. Draw order: plates → edges → flow dots → blocks → name pills.
+ * Everything except the dots is static SVG; dots animate on the client.
+ */
+export function Scene({
+  nodes,
+  edges = [],
+  flows = [],
+  states = {},
+  label,
+  paused = false,
+  runKey = 0,
+}: Readonly<SceneProps>) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
-  const clipId = (id: string) => `iso${uid}-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+  const domId = (id: string) => `iso${uid}-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+  const stateOf = (id: string): NodeState => states[id] ?? 'normal';
 
-  const visible = sortByDepth(withElevation(nodes)).filter(
-    (n) => (states[n.id] ?? 'normal') !== 'hidden',
-  );
+  const placed = withElevation(nodes);
+  const byId = new Map(placed.map((n) => [n.id, n] as const));
+  const visible = sortByDepth(placed).filter((n) => stateOf(n.id) !== 'hidden');
+  const isShown = (id: string) => byId.has(id) && stateOf(id) !== 'hidden';
 
   const items = visible.map((node) => {
     const [gx, gy, z = 0] = node.pos;
     const meta = KIND_META[node.kind];
-    const state = states[node.id] ?? 'normal';
+    const state = stateOf(node.id);
     if (meta.category === null) {
       const [w, d] = node.size ?? [1, 1];
       return {
@@ -52,12 +77,11 @@ export function Scene({ nodes, states = {}, label }: Readonly<SceneProps>) {
     }
     const s = 1 - 2 * PAD_INSET;
     const pad = footprint(gx + PAD_INSET, gy + PAD_INSET, z, s, s);
-    const prism = blockPrism(gx, gy, z);
     return {
       node,
       state,
       plate: false as const,
-      prism,
+      prism: blockPrism(gx, gy, z),
       pad,
       category: meta.category,
       tag: meta.tag,
@@ -65,10 +89,47 @@ export function Scene({ nodes, states = {}, label }: Readonly<SceneProps>) {
       pill: pillBox(pad[2], node.label, node.sublabel),
     };
   });
+  const plates = items.filter((i) => i.plate);
+  const blocks = items.filter((i) => !i.plate);
 
-  const box = bounds(
-    items.flatMap((i) => (i.plate ? prismPoints(i.prism) : [...prismPoints(i.prism), ...i.pad, ...pillCorners(i.pill)])),
-  );
+  // Edges: drawn when both ends are shown. Active = used by a flow this step.
+  const activeEdges = new Set(flows.map((f) => f.edge));
+  const edgeDraws: EdgeDraw[] = [];
+  for (const edge of edges) {
+    if (!isShown(edge.from) || !isShown(edge.to)) continue;
+    const path = resolvePath(edge, byId);
+    if (path) edgeDraws.push({ id: edge.id, path, active: activeEdges.has(edge.id) });
+  }
+
+  // Flow dots: only on edges whose nodes are all present.
+  const edgeById = new Map(edges.map((e) => [e.id, e] as const));
+  const dots: DotSpec[] = [];
+  flows.forEach((flow, fi) => {
+    const edge = edgeById.get(flow.edge);
+    if (!edge || !edgeNodeIds(edge).every(isShown)) return;
+    const path = resolvePath(edge, byId, { reverse: flow.kind === 'response', stopAt: flow.stopAt });
+    if (!path || path.length === 0) return;
+    const cycle = cycleSeconds(path.length);
+    const count = Math.max(1, flow.count ?? 1);
+    for (let i = 0; i < count && dots.length < MAX_DOTS; i++) {
+      dots.push({
+        key: `${fi}-${i}`,
+        kind: flow.kind,
+        points: path.points,
+        length: path.length,
+        stopDist: path.stopDist,
+        delay: (flow.delayMs ?? 0) / 1000 + i * DOT_SPACING * cycle,
+        cycle,
+      });
+    }
+  });
+
+  const box = bounds([
+    ...items.flatMap((i) =>
+      i.plate ? prismPoints(i.prism) : [...prismPoints(i.prism), ...i.pad, ...pillCorners(i.pill)],
+    ),
+    ...edgeDraws.flatMap((e) => e.path.points),
+  ]);
   const vb = [box.minX - PAD, box.minY - PAD, box.width + PAD * 2, box.height + PAD * 2].map((n) =>
     Math.round(n),
   );
@@ -82,13 +143,13 @@ export function Scene({ nodes, states = {}, label }: Readonly<SceneProps>) {
       role="img"
       aria-label={label}
     >
-      <g className="iso-scene__shapes">
-        {items.map((i) =>
+      <g className="iso-scene__plates">
+        {plates.map((i) =>
           i.plate ? (
             <Plate
               key={i.node.id}
               id={i.node.id}
-              clipId={clipId(i.node.id)}
+              clipId={domId(i.node.id)}
               kind={i.node.kind}
               prism={i.prism}
               label={i.node.label}
@@ -96,11 +157,20 @@ export function Scene({ nodes, states = {}, label }: Readonly<SceneProps>) {
               labelAt={i.labelAt}
               state={i.state}
             />
-          ) : (
+          ) : null,
+        )}
+      </g>
+      <EdgeLayer edges={edgeDraws} markerId={domId('arrow')} />
+      {/* Dots sit under blocks: they vanish into a block they pass through and hide behind
+          blocks they pass behind. They stop at pad edges, which blocks never cover. */}
+      <FlowLayer key={runKey} dots={dots} paused={paused} />
+      <g className="iso-scene__blocks">
+        {blocks.map((i) =>
+          i.plate ? null : (
             <Block
               key={i.node.id}
               id={i.node.id}
-              clipId={clipId(i.node.id)}
+              clipId={domId(i.node.id)}
               prism={i.prism}
               pad={i.pad}
               category={i.category}
@@ -112,7 +182,7 @@ export function Scene({ nodes, states = {}, label }: Readonly<SceneProps>) {
       </g>
       {/* Name pills sit above every shape so nothing covers them. */}
       <g className="iso-scene__labels">
-        {items.map((i) =>
+        {blocks.map((i) =>
           i.plate ? null : (
             <NamePill
               key={i.node.id}

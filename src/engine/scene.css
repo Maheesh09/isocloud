@@ -122,6 +122,56 @@
   }
 }
 
+/* ---------- Edges ---------- */
+.iso-edge {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+.iso-edge[data-active='true'] {
+  stroke: var(--ink);
+  stroke-dasharray: none;
+  opacity: 0.8;
+}
+.iso-edge__arrow {
+  fill: var(--ink-2);
+}
+
+/* ---------- Flow dots ---------- */
+.iso-dot {
+  --dot: var(--flow-request);
+  pointer-events: none;
+}
+.iso-dot[data-kind='response'] { --dot: var(--flow-response); }
+.iso-dot[data-kind='event'] { --dot: var(--flow-event); }
+.iso-dot[data-kind='blocked'][data-hit='true'] { --dot: var(--flow-blocked); }
+.iso-dot[data-kind='dropped'][data-hit='true'] { --dot: var(--flow-dropped); }
+
+.iso-dot__core {
+  fill: var(--dot);
+  stroke: var(--block-stroke);
+  stroke-width: 1.5;
+}
+/* Warning ring: only on a blocked dot that has hit its stop node */
+.iso-dot__ring {
+  fill: none;
+  stroke: var(--flow-blocked);
+  stroke-width: 2;
+  opacity: 0;
+}
+.iso-dot[data-kind='blocked'][data-hit='true'] .iso-dot__ring {
+  opacity: 0.55;
+}
+@media (prefers-color-scheme: dark) {
+  .iso-dot__core {
+    stroke: var(--paper);
+  }
+}
+
 /* ---------- States ---------- */
 [data-state='dim'] {
   opacity: 0.3;

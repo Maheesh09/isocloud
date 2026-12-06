@@ -6,10 +6,12 @@
  */
 import LessonLayout from '../layouts/LessonLayout.astro';
 import { Scene } from '../engine/Scene.tsx';
-import type { SceneNode } from '../engine/types.ts';
+import type { Flow, SceneEdge, SceneNode } from '../engine/types.ts';
 
 const sceneNodes: SceneNode[] = [
-  { id: 'vpc', kind: 'vpc', label: 'VPC', sublabel: '10.0.0.0/16', pos: [0, 0], size: [6, 5] },
+  { id: 'user', kind: 'user', label: 'User', pos: [9, 1.7] },
+  { id: 'igw', kind: 'igw', label: 'Internet gateway', pos: [5.6, 1.7], parent: 'vpc' },
+  { id: 'vpc', kind: 'vpc', label: 'VPC', sublabel: '10.0.0.0/16', pos: [0, 0], size: [7, 5] },
   {
     id: 'subnet',
     kind: 'subnet',
@@ -19,7 +21,13 @@ const sceneNodes: SceneNode[] = [
     size: [3.5, 3],
     parent: 'vpc',
   },
-  { id: 'ec2', kind: 'ec2', label: 'Web server', sublabel: '10.0.1.10', pos: [3.5, 1.6], parent: 'subnet' },
+  { id: 'ec2', kind: 'ec2', label: 'Web server', sublabel: '10.0.1.10', pos: [3.5, 1.7], parent: 'subnet' },
+];
+const sceneEdges: SceneEdge[] = [{ id: 'web', from: 'user', to: 'ec2', via: ['igw'] }];
+// Task 4 check: requests travel user → EC2; a blocked request stops red at the instance.
+const sceneFlows: Flow[] = [
+  { edge: 'web', kind: 'request', count: 2 },
+  { edge: 'web', kind: 'blocked', stopAt: 'ec2', delayMs: 1400 },
 ];
 
 const modules = [
@@ -127,7 +135,13 @@ const current = 0;
   </Fragment>
 
   <Fragment slot="stage">
-    <Scene nodes={sceneNodes} label="A VPC containing one subnet. An EC2 web server sits in the subnet." />
+    <Scene
+      client:load
+      nodes={sceneNodes}
+      edges={sceneEdges}
+      flows={sceneFlows}
+      label="A user outside a VPC sends requests through an internet gateway to an EC2 web server in a subnet. One request is blocked at the server."
+    />
   </Fragment>
 
   <Fragment slot="legend">

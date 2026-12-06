@@ -101,6 +101,13 @@ visual, and most later modules depend on it.
    (`gx + gy`, then `z`). Ties break by `id` (`src/engine/depth.ts`).
 5. **Flows** = small dots moving along SVG paths between nodes. Kinds: request, response,
    event, blocked (turns red and bounces at the blocking node), dropped.
+   Edges route along the iso axes (L-shaped: gx first, then gy) through `via` nodes and are
+   trimmed at block pads (`src/engine/paths.ts`). A dot loops a 0→1 cycle; `flowFrame()` in
+   `src/engine/flow.ts` maps progress → position/opacity/scale. Responses run the edge in
+   reverse. `stopAt` must be a node on the edge (from, via or to). Draw order: plates → edges →
+   dots → blocks → pills, so dots vanish into blocks they pass through. Server render and
+   reduced motion show each dot's settled end state. `Flow.edge` takes one edge id for now
+   (chains not implemented yet).
 6. **Node states**: normal, highlighted, dimmed, hidden, failed, blocked.
 7. **Camera**: fixed per step with smooth pan/zoom (CSS transform on the scene group).
 8. **Style**: our own identity (do NOT copy designed-to-scale's look). Use the
