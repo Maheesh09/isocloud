@@ -311,7 +311,7 @@ lesson.ts (data) ──► StepPlayer (state: current step, playing, URL sync)
 - **Gate:** only continue if real people use it (analytics: privacy-friendly, e.g. Plausible/Umami).
 
 ### P2 — Expand
-- IAM, Compute, CI/CD modules (~20 lessons). Compute started: `ec2-basics`, `load-balancers`, `auto-scaling` (done, verified 2026-12-06; no schema change). Cloud basics done: `regions-and-azs`, `shared-responsibility`, `how-you-pay`. IAM done: `users-groups-roles`, `policy-evaluation`, `roles-for-services` (verified 2026-12-06; added IAM node kinds). Search (Ctrl+K). Cheatsheets.
+- IAM, Compute, CI/CD modules (~20 lessons). Compute started: `ec2-basics`, `load-balancers`, `auto-scaling` (done, verified 2026-12-06; no schema change). Cloud basics done: `regions-and-azs`, `shared-responsibility`, `how-you-pay`. IAM done: `users-groups-roles`, `policy-evaluation`, `roles-for-services` (verified 2026-12-06; added IAM node kinds). Storage started: `s3-basics`, `ebs-volumes-snapshots`, `storage-classes-lifecycle` (verified 2026-12-06; no schema change). EBS vs EFS still needs an `efs` node kind. Search (Ctrl+K). Cheatsheets.
 
 ### P3 — Community
 - Contribution guide polished, lesson template, `lesson-author` Claude skill, good-first-issues.

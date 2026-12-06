@@ -20,11 +20,15 @@ import howYouPay from './cloud-basics/03-how-you-pay/lesson.ts';
 import usersGroupsRoles from './iam/01-users-groups-roles/lesson.ts';
 import policyEvaluation from './iam/02-policy-evaluation/lesson.ts';
 import rolesForServices from './iam/03-roles-for-services/lesson.ts';
+import s3Basics from './storage/01-s3-basics/lesson.ts';
+import ebsSnapshots from './storage/02-ebs-volumes-snapshots/lesson.ts';
+import storageClasses from './storage/03-storage-classes-lifecycle/lesson.ts';
 
 const lessons = [
   regionsAzs, sharedResponsibility, howYouPay,
   usersGroupsRoles, policyEvaluation, rolesForServices,
-  requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling];
+  requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling,
+  s3Basics, ebsSnapshots, storageClasses];
 
 describe('lessons', () => {
   for (const lesson of lessons) {
