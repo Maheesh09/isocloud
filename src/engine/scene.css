@@ -1,0 +1,157 @@
+/* Isometric scene styles. Colours come from tokens.css only. */
+
+/* Natural size = viewBox × MAX_SCALE (set as width/height attrs); shrinks to fit the stage. */
+.iso-scene {
+  max-width: 100%;
+  max-height: 100%;
+  overflow: visible;
+}
+
+.iso-scene :is(polygon, path, rect) {
+  transition: opacity var(--dur-base) var(--ease-out), fill var(--dur-base) var(--ease-out);
+}
+
+/* ---------- Shared prism parts (PrismShape) ---------- */
+.iso-outline {
+  fill: none;
+  stroke: var(--block-stroke);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.iso-edges {
+  fill: none;
+  stroke: var(--block-stroke);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+}
+
+/* ---------- Blocks ---------- */
+.iso-block[data-category='compute'] { --top: var(--cat-compute-top); --left: var(--cat-compute-left); --right: var(--cat-compute-right); }
+.iso-block[data-category='networking'] { --top: var(--cat-networking-top); --left: var(--cat-networking-left); --right: var(--cat-networking-right); }
+.iso-block[data-category='storage'] { --top: var(--cat-storage-top); --left: var(--cat-storage-left); --right: var(--cat-storage-right); }
+.iso-block[data-category='database'] { --top: var(--cat-database-top); --left: var(--cat-database-left); --right: var(--cat-database-right); }
+.iso-block[data-category='security'] { --top: var(--cat-security-top); --left: var(--cat-security-left); --right: var(--cat-security-right); }
+.iso-block[data-category='integration'] { --top: var(--cat-integration-top); --left: var(--cat-integration-left); --right: var(--cat-integration-right); }
+.iso-block[data-category='management'] { --top: var(--cat-management-top); --left: var(--cat-management-left); --right: var(--cat-management-right); }
+.iso-block[data-category='neutral'] { --top: var(--cat-neutral-top); --left: var(--cat-neutral-left); --right: var(--cat-neutral-right); }
+
+.iso-block .iso-face--top { fill: var(--top); }
+.iso-block .iso-face--left { fill: var(--left); }
+.iso-block .iso-face--right { fill: var(--right); }
+
+.iso-block__pad {
+  fill: color-mix(in srgb, var(--top) 55%, transparent);
+  stroke: var(--right);
+  stroke-width: 1.5;
+}
+
+.iso-block__tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--block-text);
+  pointer-events: none;
+}
+
+/* ---------- Plates ---------- */
+.iso-plate { --plate-fill: var(--plate-top); }
+.iso-plate[data-kind='vpc'] { --plate-fill: color-mix(in srgb, var(--cat-networking-top) 22%, var(--plate-top)); }
+.iso-plate[data-kind='subnet'] { --plate-fill: color-mix(in srgb, var(--cat-networking-top) 55%, var(--plate-top)); }
+
+.iso-plate .iso-face--top { fill: var(--plate-fill); }
+.iso-plate .iso-face--left { fill: var(--plate-edge); }
+.iso-plate .iso-face--right { fill: var(--plate-edge-dark); }
+.iso-plate .iso-outline {
+  stroke: var(--plate-stroke);
+  stroke-width: 1.75;
+}
+.iso-plate .iso-edges {
+  stroke: var(--plate-stroke);
+  opacity: 0.35;
+}
+.iso-plate[data-kind='az'] .iso-outline,
+.iso-plate[data-kind='region'] .iso-outline {
+  stroke-dasharray: 7 5;
+}
+
+.iso-plate__label {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  fill: var(--ink);
+  dominant-baseline: central;
+}
+.iso-plate__sublabel {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  fill: var(--ink-2);
+}
+
+/* ---------- Name pills ---------- */
+.iso-pill__bg {
+  fill: var(--surface);
+  stroke: var(--block-stroke);
+  stroke-width: 1.5;
+}
+.iso-pill__label,
+.iso-pill__sub {
+  font-family: var(--font-mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.iso-pill__label {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.iso-pill__sub {
+  font-size: 8.5px;
+  font-weight: 500;
+  fill: var(--ink-2);
+}
+@media (prefers-color-scheme: dark) {
+  .iso-pill__bg {
+    stroke: var(--plate-stroke);
+  }
+}
+
+/* ---------- States ---------- */
+[data-state='dim'] {
+  opacity: 0.3;
+}
+
+.iso-block[data-state='highlight'] .iso-block__pad {
+  fill: var(--marker);
+  stroke: var(--block-stroke);
+}
+.iso-plate[data-state='highlight'] .iso-outline {
+  stroke: var(--marker);
+  stroke-width: 3;
+}
+
+.iso-block:is([data-state='failed'], [data-state='blocked']) {
+  --top: var(--cat-security-top);
+  --left: var(--cat-security-left);
+  --right: var(--cat-security-right);
+}
+.iso-block:is([data-state='failed'], [data-state='blocked']) .iso-outline {
+  stroke: var(--tone-bad);
+  stroke-width: 2.5;
+}
+.iso-block[data-state='failed'] .iso-outline {
+  stroke-dasharray: 5 4;
+}
+.iso-pill:is([data-state='failed'], [data-state='blocked']) .iso-pill__bg {
+  fill: var(--tone-bad-bg);
+  stroke: var(--tone-bad);
+}
+.iso-pill:is([data-state='failed'], [data-state='blocked']) .iso-pill__label {
+  fill: var(--tone-bad);
+}

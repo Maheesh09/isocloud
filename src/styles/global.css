@@ -29,10 +29,9 @@ h3,
 h4 {
   margin: 0;
   font-family: var(--font-display);
-  font-stretch: var(--display-stretch);
-  font-weight: 750;
+  font-weight: 700;
   line-height: var(--leading-tight);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
@@ -111,7 +110,8 @@ kbd,
   background: var(--marker);
   color: var(--marker-ink);
   font-weight: 700;
-  border: var(--rule-w) solid var(--ink);
+  border: var(--outline-w) solid var(--ink);
+  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-print-sm);
 }
 .skip-link:focus {
@@ -126,12 +126,12 @@ kbd,
   gap: var(--space-2);
   min-height: 2.5rem;
   padding: 0 var(--space-4);
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: var(--text-xs);
   background: var(--surface);
   color: var(--ink);
-  border: var(--rule-w) solid var(--ink);
+  border: var(--outline-w) solid var(--ink);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-print-sm);
   cursor: pointer;
@@ -152,8 +152,8 @@ kbd,
   cursor: not-allowed;
 }
 .btn--primary {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--marker);
+  color: var(--marker-ink);
 }
 .btn--ghost {
   border-color: transparent;
@@ -164,6 +164,35 @@ kbd,
   border-color: var(--rule-strong);
   box-shadow: none;
   transform: none;
+}
+
+/* Card: the soft rounded container used for every panel */
+.card {
+  background: var(--surface);
+  border: var(--rule-w) solid var(--rule-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Chip: small pill with an ink outline. Tint with --chip-bg. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.2rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--marker-ink);
+  background: var(--chip-bg, var(--surface));
+  border: var(--rule-w) solid var(--ink);
+  border-radius: var(--radius-pill);
+}
+@media (prefers-color-scheme: dark) {
+  .chip {
+    border-color: transparent;
+  }
 }
 
 /* Reduced motion: show end states, no transitions */

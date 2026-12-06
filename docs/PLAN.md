@@ -86,9 +86,16 @@ visual, and most later modules depend on it.
    Constants (`src/engine/iso.ts`): `TILE_W = 64`, `TILE_H = 32` (2:1, matches the stage grid),
    `LAYER_H = 16`. `pos` is the tile's north (top) corner; +gx runs down-right, +gy down-left.
 2. **Blocks** (services) = 3 polygons: top (light), left (mid), right (dark) shade of the
-   node's category colour. Icon + label on the top face.
+   node's pastel category colour, clipped to a rounded outline with a dark stroke, standing on a
+   soft pad. Short tag (later: icon) upright on the top face; name + sublabel in a pill below.
 3. **Plates** (containers: Region, AZ, VPC, subnet) = flat raised slabs; nesting is shown by
    stacking (VPC plate → subnet plates → blocks on top).
+   **Elevation rule** (`src/engine/layout.ts`): if `pos` has no `z`, the node sits on top of its
+   `parent` (parent z + parent height); with no parent it sits on the ground. An explicit `z` wins.
+   Kind → colour category and short tag live in `src/engine/kinds.ts`. Plate labels print flat
+   along the plate's back-left edge (sublabel on a second line); block names sit in a pill under
+   the block, above all shapes. Authoring tip: raised shapes hide what's just behind them, so keep
+   a child plate ≥ 1 tile from its parent's back-left edge and keep blocks clear of plate labels.
 4. **Depth sorting** by `gx + gy` (then `z`) so overlaps draw correctly. Plates are drawn
    first (outer → inner by `parent` nesting, then `z`, then `gx + gy`), then blocks
    (`gx + gy`, then `z`). Ties break by `id` (`src/engine/depth.ts`).
@@ -97,7 +104,11 @@ visual, and most later modules depend on it.
 6. **Node states**: normal, highlighted, dimmed, hidden, failed, blocked.
 7. **Camera**: fixed per step with smooth pan/zoom (CSS transform on the scene group).
 8. **Style**: our own identity (do NOT copy designed-to-scale's look). Use the
-   `frontend-design` plugin to choose palette + type. Category colours (draft):
+   `frontend-design` plugin to choose palette + type. Current direction: "soft drafting table" —
+   cream paper, rounded cards, chunky pastel blocks with ink outlines, pill chips, highlighter
+   yellow for "you are here"; dark mode = blueprint. Fonts: Gabarito (headings), Atkinson
+   Hyperlegible Next (body), Martian Mono (labels, data). Tokens: `src/styles/tokens.css`.
+   Category colours (draft):
    compute = orange, networking = purple, storage = green, database = blue,
    security = red, integration = pink, management = teal.
 9. **Performance**: SVG only, no WebGL; animate `transform`/`opacity`; cap concurrent dots.

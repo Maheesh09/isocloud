@@ -1,193 +1,376 @@
 ---
 /**
- * TEMPORARY: previews the lesson layout shell with placeholder regions.
+ * TEMPORARY: previews the lesson layout shell and the static scene with placeholder content.
  * Replaced by the real home page (P1) and /[module]/[lesson]/[step] routes (task 5).
+ * Placeholder copy here makes no AWS claims; real step text arrives with lesson content (task 7).
  */
 import LessonLayout from '../layouts/LessonLayout.astro';
+import { Scene } from '../engine/Scene.tsx';
+import type { SceneNode } from '../engine/types.ts';
 
+const sceneNodes: SceneNode[] = [
+  { id: 'vpc', kind: 'vpc', label: 'VPC', sublabel: '10.0.0.0/16', pos: [0, 0], size: [6, 5] },
+  {
+    id: 'subnet',
+    kind: 'subnet',
+    label: 'Subnet',
+    sublabel: '10.0.1.0/24',
+    pos: [1.5, 1],
+    size: [3.5, 3],
+    parent: 'vpc',
+  },
+  { id: 'ec2', kind: 'ec2', label: 'Web server', sublabel: '10.0.1.10', pos: [3.5, 1.6], parent: 'subnet' },
+];
+
+const modules = [
+  { n: '00', name: 'Cloud basics', total: 3, color: 'neutral' },
+  { n: '01', name: 'IAM', total: 3, color: 'security' },
+  { n: '02', name: 'Networking', total: 5, color: 'networking', open: true },
+  { n: '03', name: 'Compute', total: 3, color: 'compute' },
+  { n: '04', name: 'Storage', total: 3, color: 'storage' },
+  { n: '05', name: 'Databases', total: 3, color: 'database' },
+  { n: '06', name: 'Containers', total: 3, color: 'management' },
+  { n: '07', name: 'Serverless', total: 5, color: 'integration' },
+];
 const lessons = [
   'Request to EC2',
-  'Public vs private subnets & NAT',
+  'Public vs private subnets',
   'Security groups vs NACLs',
   'Route 53 DNS',
-  'VPC peering & endpoints',
+  'Peering & endpoints',
 ];
-const categories = [
-  'compute',
-  'networking',
-  'storage',
-  'database',
-  'security',
-  'integration',
-  'management',
-] as const;
-const steps = Array.from({ length: 10 }, (_, i) => i + 1);
-const current = 1;
+const steps = ['Goal', 'VPC', 'Subnet', 'Gateway', 'Routes', 'Public IP', 'SG', 'NACL', 'Round trip', 'Recap'];
+const outcomes = [
+  'VPCs and subnets',
+  'Internet gateways',
+  'Route tables',
+  'Public IPs',
+  'Security groups vs NACLs',
+];
+const current = 0;
 ---
 
 <LessonLayout title="Layout preview">
+  <!-- ───────── Course nav ───────── -->
   <Fragment slot="nav">
-    <p class="label">Module 02</p>
-    <h2 class="nav-module">Networking</h2>
-    <ol class="nav-lessons">
+    <div class="course-head">
+      <span class="course-head__title">Course</span>
+      <span class="label">{modules.length} modules</span>
+    </div>
+    <ul class="modules">
       {
-        lessons.map((name, i) => (
+        modules.map((m) => (
           <li>
-            <a href="#" aria-current={i === 0 ? 'page' : undefined}>
-              <span class="nav-num">{String(i + 1).padStart(2, '0')}</span>
-              <span>{name}</span>
+            <a href="#" class="module" aria-expanded={m.open ? 'true' : 'false'}>
+              <span class="module__chev" aria-hidden="true">›</span>
+              <span class="module__swatch" style={`--sw: var(--cat-${m.color}-left)`} aria-hidden="true" />
+              <span class="module__name">
+                {m.n}. {m.name}
+              </span>
+              <span class="module__count">0/{m.total}</span>
             </a>
+            {m.open && (
+              <ol class="lessons">
+                {lessons.map((name, i) => (
+                  <li>
+                    <a href="#" class="lesson-link" aria-current={i === 0 ? 'page' : undefined}>
+                      {name}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
           </li>
         ))
       }
-    </ol>
+    </ul>
   </Fragment>
 
+  <Fragment slot="nav-footer">
+    <div class="progress-head">
+      <span class="label label--ink">Progress</span>
+      <span class="mono progress-count">0 / 39</span>
+    </div>
+    <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="39" aria-valuenow="0" aria-label="Lessons completed">
+      <span style="width: 2%"></span>
+    </div>
+  </Fragment>
+
+  <!-- ───────── Header ───────── -->
   <Fragment slot="header">
-    <p class="label">Networking / Lesson 01</p>
-    <h1 class="lesson-title">How a request reaches your EC2 instance</h1>
-    <p class="lesson-meta mono">~10 min · Beginner</p>
+    <div class="lesson-head">
+      <div>
+        <p class="crumbs mono">02. Networking <span aria-hidden="true">/</span> Lesson 1 of 5</p>
+        <h1 class="lesson-title">How a request reaches EC2</h1>
+        <p class="lesson-summary">Follow one request from a browser to a server inside your VPC.</p>
+      </div>
+      <ul class="chips" aria-label="Lesson details">
+        <li class="chip" style="--chip-bg: var(--chip-yellow)">⏱ 10 min</li>
+        <li class="chip" style="--chip-bg: var(--cat-storage-top)">Beginner</li>
+        <li class="chip" style="--chip-bg: var(--cat-networking-top)">10 steps</li>
+      </ul>
+    </div>
   </Fragment>
 
+  <!-- ───────── Stage ───────── -->
   <Fragment slot="metrics">
-    <ul class="ph-metrics" aria-label="Metrics (placeholder)">
-      <li class="ph-metric"><span class="label">Metric</span><strong>—</strong></li>
-      <li class="ph-metric"><span class="label">Metric</span><strong>—</strong></li>
-      <li class="ph-metric"><span class="label">Metric</span><strong>—</strong></li>
+    <ul class="metrics" aria-label="Metrics">
+      <li class="metric" data-tone="bad"><span class="label">Reachable</span><strong>No</strong></li>
+      <li class="metric"><span class="label">Hops</span><strong>—</strong></li>
+      <li class="metric"><span class="label">Blocked at</span><strong>—</strong></li>
     </ul>
   </Fragment>
 
   <Fragment slot="controls">
-    <button class="btn" disabled>Replay</button>
-    <button class="btn" disabled>Pause</button>
+    <button class="btn" disabled>↻ Replay</button>
+    <button class="btn" disabled>❚❚ Pause</button>
   </Fragment>
 
   <Fragment slot="stage">
-    <p class="ph-stage label">Isometric scene · fig. 01</p>
+    <Scene nodes={sceneNodes} label="A VPC containing one subnet. An EC2 web server sits in the subnet." />
   </Fragment>
 
   <Fragment slot="legend">
-    <ul class="legend">
-      {
-        categories.map((c) => (
-          <li>
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-              <path d="M8 1.5 14.5 5 8 8.5 1.5 5Z" style={`fill: var(--cat-${c}-top)`} />
-              <path d="M1.5 5 8 8.5v6L1.5 11Z" style={`fill: var(--cat-${c}-left)`} />
-              <path d="M14.5 5 8 8.5v6l6.5-3.5Z" style={`fill: var(--cat-${c}-right)`} />
-            </svg>
-            <span>{c}</span>
-          </li>
-        ))
-      }
+    <ul class="legend" aria-label="Legend">
+      <li><span class="dot" style="--dot: var(--flow-request)"></span>request</li>
+      <li><span class="dot" style="--dot: var(--flow-response)"></span>response</li>
+      <li><span class="dot" style="--dot: var(--flow-event)"></span>event</li>
+      <li><span class="dot dot--x" style="--dot: var(--flow-blocked)"></span>blocked</li>
     </ul>
   </Fragment>
 
+  <!-- ───────── Timeline ───────── -->
   <Fragment slot="timeline">
-    <ol class="timeline" aria-label="Steps (placeholder)">
+    <div class="timeline-head">
+      <span class="label label--ink">In this lesson</span>
+      <span class="label">Step {current + 1} of {steps.length}</span>
+    </div>
+    <ol class="timeline">
       {
-        steps.map((n) => (
-          <li class:list={['timeline__step', { 'is-current': n === current }]}>
-            <span>{n}</span>
+        steps.map((name, i) => (
+          <li class:list={['tl-step', { 'is-current': i === current, 'is-done': i < current }]}>
+            <span class="tl-step__num">{i + 1}</span>
+            <span class="tl-step__name">{name}</span>
           </li>
         ))
       }
     </ol>
   </Fragment>
 
+  <!-- ───────── Step panel ───────── -->
   <Fragment slot="panel">
     <div class="panel-head">
-      <p class="label">Step {current} / {steps.length}</p>
-      <span class="badge">setup</span>
+      <span class="label label--ink">Step {current + 1} / {steps.length}</span>
+      <span class="chip" style="--chip-bg: var(--chip-yellow)">Setup</span>
     </div>
-    <h2 class="step-title">Step title goes here</h2>
-    <p class="step-text">
-      Step text goes here. Every step must make sense as text alone, without the animation.
-    </p>
-    <div class="callout">
-      <p class="label">Key idea</p>
-      <p>Callout text goes here.</p>
+    <h2 class="step-title">The goal</h2>
+    <div class="step-text">
+      <p>You have a web server running on an EC2 instance. A user opens its address in a browser and… nothing loads.</p>
+      <p>Over the next steps we'll build the path that request needs, one piece at a time.</p>
+    </div>
+    <div class="callout" data-type="key-idea">
+      <span class="callout__icon" aria-hidden="true">✦</span>
+      <div>
+        <p class="label">Key idea</p>
+        <p>Watch the dot. Where it stops is where the request is stuck.</p>
+      </div>
     </div>
     <div class="panel-nav">
       <button class="btn" disabled>← Back</button>
-      <button class="btn btn--primary" disabled>Next →</button>
+      <button class="btn btn--primary btn--grow" disabled>Next: VPC <span aria-hidden="true">→</span></button>
     </div>
+    <p class="keys label">
+      <kbd>←</kbd><kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause
+    </p>
+  </Fragment>
+
+  <Fragment slot="panel-extra">
+    <p class="label label--ink">You'll learn</p>
+    <ul class="outcomes">
+      {outcomes.map((o) => (
+        <li>
+          <span class="check" aria-hidden="true"></span>
+          {o}
+        </li>
+      ))}
+    </ul>
   </Fragment>
 </LessonLayout>
 
 <style>
   /* Placeholder styling only — real components arrive in task 6. */
-  .nav-module {
-    margin: var(--space-1) 0 var(--space-4);
-    font-size: var(--text-lg);
+  .label--ink {
+    color: var(--ink);
+    font-weight: 600;
   }
-  .nav-lessons {
-    list-style: none;
-    display: grid;
-    gap: var(--space-1);
-  }
-  .nav-lessons a {
+
+  /* Course nav */
+  .course-head {
     display: flex;
-    gap: var(--space-3);
-    padding: var(--space-2);
-    border-radius: var(--radius-xs);
-    font-size: var(--text-sm);
-    line-height: var(--leading-snug);
-    text-decoration: none;
-    color: var(--ink-2);
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 var(--space-2) var(--space-3);
   }
-  .nav-lessons a:hover {
+  .course-head__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-md);
+  }
+  .modules,
+  .lessons {
+    list-style: none;
+  }
+  .modules {
+    display: grid;
+    gap: 2px;
+  }
+  .module {
+    display: grid;
+    grid-template-columns: 0.75rem 0.9rem 1fr auto;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .module:hover {
+    background: var(--paper-sunken);
+  }
+  .module__chev {
+    color: var(--ink-3);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .module[aria-expanded='true'] .module__chev {
+    transform: rotate(90deg);
+  }
+  .module__swatch {
+    width: 0.9rem;
+    height: 0.7rem;
+    border-radius: 3px;
+    background: var(--sw);
+    box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.12);
+  }
+  .module__count {
+    font-size: var(--text-2xs);
+    color: var(--ink-3);
+  }
+  .lessons {
+    display: grid;
+    gap: 2px;
+    margin: var(--space-1) 0 var(--space-2) 1.1rem;
+    padding-left: var(--space-3);
+    border-left: var(--rule-w) solid var(--rule-strong);
+  }
+  .lesson-link {
+    display: block;
+    padding: 0.35rem var(--space-3);
+    border: var(--outline-w) solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .lesson-link:hover {
     color: var(--ink);
     background: var(--paper-sunken);
   }
-  .nav-lessons a[aria-current='page'] {
+  .lesson-link[aria-current='page'] {
     color: var(--marker-ink);
     font-weight: 700;
-    background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%);
-  }
-  .nav-num {
-    font-family: var(--font-mono);
-    font-size: var(--text-2xs);
-    padding-top: 0.2em;
-    opacity: 0.7;
+    background: var(--marker);
+    border-color: var(--ink);
+    box-shadow: var(--shadow-print-sm);
   }
 
-  .lesson-title {
-    margin: var(--space-1) 0;
-    font-size: var(--text-2xl);
-    max-width: 24ch;
+  /* Progress */
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-2);
   }
-  .lesson-meta {
-    color: var(--ink-2);
+  .progress-count {
     font-size: var(--text-xs);
   }
+  .progress-bar {
+    height: 0.75rem;
+    border: var(--rule-w) solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--paper-sunken);
+    overflow: hidden;
+  }
+  .progress-bar span {
+    display: block;
+    height: 100%;
+    background: var(--marker);
+  }
 
-  .ph-metrics {
+  /* Header */
+  .lesson-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-3) var(--space-5);
+  }
+  .crumbs {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+  .crumbs span {
+    margin: 0 0.4em;
+    color: var(--ink-3);
+  }
+  .lesson-title {
+    margin: var(--space-1) 0 var(--space-1);
+    font-size: var(--text-2xl);
+  }
+  .lesson-summary {
+    color: var(--ink-2);
+  }
+  .chips {
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
   }
-  .ph-metric {
+
+  /* Metrics */
+  .metrics {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .metric {
+    --accent: var(--rule-strong);
     display: grid;
-    min-width: 8rem;
+    gap: 2px;
+    min-width: 7.5rem;
     padding: var(--space-2) var(--space-3);
     background: var(--surface);
-    border: var(--hairline) solid var(--rule-strong);
+    border: var(--rule-w) solid var(--rule-strong);
+    border-left: 4px solid var(--accent);
     border-radius: var(--radius-sm);
   }
-  .ph-metric strong {
-    font-family: var(--font-display);
-    font-stretch: var(--display-stretch);
-    font-size: var(--text-md);
+  .metric[data-tone='bad'] {
+    --accent: var(--tone-bad);
+  }
+  .metric[data-tone='bad'] strong {
+    color: var(--tone-bad);
+  }
+  .metric[data-tone='good'] {
+    --accent: var(--tone-good);
+  }
+  .metric strong {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
   }
 
-  .ph-stage {
-    padding: var(--space-2) var(--space-3);
-    border: var(--hairline) dashed var(--rule-strong);
-    background: var(--paper-sunken);
-  }
-
+  /* Legend */
   .legend {
     list-style: none;
     display: flex;
@@ -202,85 +385,171 @@ const current = 1;
     align-items: center;
     gap: var(--space-2);
   }
+  .dot {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--dot);
+    border: 1.5px solid var(--block-stroke);
+  }
 
+  /* Timeline */
+  .timeline-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--space-3);
+  }
   .timeline {
     list-style: none;
-    display: flex;
-    align-items: center;
-    gap: 0;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(3.5rem, 1fr));
     overflow-x: auto;
-    padding: var(--space-2) 2px;
+    padding: 2px 2px var(--space-1);
   }
-  .timeline__step {
-    display: flex;
-    align-items: center;
-    flex: 1 0 auto;
+  .tl-step {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
   }
-  .timeline__step:not(:last-child)::after {
+  /* connector line to the next step */
+  .tl-step:not(:last-child)::after {
     content: '';
-    flex: 1;
-    min-width: var(--space-3);
+    position: absolute;
+    top: 0.95rem;
+    left: calc(50% + 1rem);
+    right: calc(-50% + 1rem);
     height: var(--rule-w);
     background: var(--rule-strong);
   }
-  .timeline__step span {
+  .tl-step__num {
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: 1.9rem;
+    height: 1.9rem;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
-    border: var(--rule-w) solid var(--rule-strong);
-    border-radius: var(--radius-pill);
+    border: var(--rule-w) solid var(--ink-3);
+    border-radius: 50%;
     background: var(--surface);
     color: var(--ink-2);
   }
-  .timeline__step.is-current span {
-    border-color: var(--ink);
+  .tl-step__name {
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .tl-step.is-current .tl-step__num {
+    border: var(--outline-w) solid var(--ink);
     background: var(--marker);
     color: var(--marker-ink);
-    font-weight: 600;
+    font-weight: 700;
     box-shadow: var(--shadow-print-sm);
   }
+  .tl-step.is-current .tl-step__name {
+    color: var(--ink);
+    font-weight: 600;
+  }
 
+  /* Step panel */
   .panel-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .badge {
-    padding: 0.1rem var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-2xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    border: var(--hairline) solid var(--ink);
-    border-radius: var(--radius-pill);
-  }
   .step-title {
-    margin: var(--space-3) 0 var(--space-3);
+    margin: var(--space-3) 0;
     font-size: var(--text-xl);
   }
   .step-text {
+    display: grid;
+    gap: var(--space-3);
     color: var(--ink-2);
   }
   .callout {
-    display: grid;
-    gap: var(--space-1);
+    display: flex;
+    gap: var(--space-3);
     margin-top: var(--space-5);
     padding: var(--space-3) var(--space-4);
-    background: var(--tone-info-bg);
-    border-inline-start: 4px solid var(--tone-info);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--marker-soft);
+    border: var(--rule-w) solid color-mix(in srgb, var(--marker) 70%, var(--ink) 10%);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
   }
   .callout .label {
-    color: var(--tone-info);
+    color: var(--ink-2);
+    margin-bottom: 2px;
+  }
+  .callout__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: var(--rule-w) solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: var(--text-xs);
   }
   .panel-nav {
     display: flex;
-    justify-content: space-between;
     gap: var(--space-3);
     margin-top: auto;
     padding-top: var(--space-6);
+  }
+  .btn--grow {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .keys {
+    margin-top: var(--space-3);
+    text-align: center;
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+  kbd {
+    display: inline-block;
+    min-width: 1.4em;
+    margin: 0 1px;
+    padding: 0 0.3em;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    font-size: 0.95em;
+    text-align: center;
+  }
+
+  /* You'll learn */
+  .outcomes {
+    list-style: none;
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+  .outcomes li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .check {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border: var(--rule-w) solid var(--ink-3);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+  }
+
+  /* Dark: soft-coloured callout background is dark; keep text readable */
+  @media (prefers-color-scheme: dark) {
+    .callout {
+      border-color: color-mix(in srgb, var(--marker) 40%, transparent);
+    }
+    .chip {
+      color: var(--marker-ink);
+    }
   }
 </style>
