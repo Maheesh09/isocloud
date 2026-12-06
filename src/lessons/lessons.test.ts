@@ -7,8 +7,9 @@ import assert from 'node:assert/strict';
 import { validateLesson } from '../engine/validate.ts';
 import { MODULES } from './modules.ts';
 import requestToEc2 from './networking/01-request-to-ec2/lesson.ts';
+import privateSubnetsNat from './networking/02-private-subnets-nat/lesson.ts';
 
-const lessons = [requestToEc2];
+const lessons = [requestToEc2, privateSubnetsNat];
 
 describe('lessons', () => {
   for (const lesson of lessons) {
