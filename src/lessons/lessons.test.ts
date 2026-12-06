@@ -14,8 +14,17 @@ import peeringEndpoints from './networking/05-peering-and-endpoints/lesson.ts';
 import ec2Basics from './compute/01-ec2-basics/lesson.ts';
 import loadBalancers from './compute/02-load-balancers/lesson.ts';
 import autoScaling from './compute/03-auto-scaling/lesson.ts';
+import regionsAzs from './cloud-basics/01-regions-and-azs/lesson.ts';
+import sharedResponsibility from './cloud-basics/02-shared-responsibility/lesson.ts';
+import howYouPay from './cloud-basics/03-how-you-pay/lesson.ts';
+import usersGroupsRoles from './iam/01-users-groups-roles/lesson.ts';
+import policyEvaluation from './iam/02-policy-evaluation/lesson.ts';
+import rolesForServices from './iam/03-roles-for-services/lesson.ts';
 
-const lessons = [requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling];
+const lessons = [
+  regionsAzs, sharedResponsibility, howYouPay,
+  usersGroupsRoles, policyEvaluation, rolesForServices,
+  requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling];
 
 describe('lessons', () => {
   for (const lesson of lessons) {

@@ -39,6 +39,10 @@ export const KIND_META: Record<NodeKind, KindMeta> = {
   dns: { category: 'neutral', tag: 'DNS' },
   endpoint: { category: 'networking', tag: 'VPCE' },
   peering: { category: 'networking', tag: 'PCX' },
+  'iam-user': { category: 'security', tag: 'USER' },
+  'iam-group': { category: 'security', tag: 'GROUP' },
+  'iam-role': { category: 'security', tag: 'ROLE' },
+  'iam-policy': { category: 'security', tag: 'POLICY' },
 
   ec2: { category: 'compute', tag: 'EC2' },
   alb: { category: 'compute', tag: 'ALB' },

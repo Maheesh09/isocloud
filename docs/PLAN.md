@@ -163,6 +163,7 @@ export type NodeKind =
   | 'igw' | 'natgw' | 'route-table' | 'sg' | 'nacl'          // networking
   | 'route53' | 'dns'                                        // DNS (Route 53 name servers; any other DNS server)
   | 'endpoint' | 'peering'                                   // private paths (VPC endpoint; VPC peering connection)
+  | 'iam-user' | 'iam-group' | 'iam-role' | 'iam-policy'    // IAM identities and the policies attached to them
   | 'ec2' | 'alb' | 'asg' | 'lambda'                         // compute
   | 's3' | 'ebs' | 'rds' | 'dynamodb'                        // storage / db
   | 'sqs' | 'sns' | 'eventbridge' | 'cloudwatch';            // integration / ops
@@ -310,7 +311,7 @@ lesson.ts (data) ──► StepPlayer (state: current step, playing, URL sync)
 - **Gate:** only continue if real people use it (analytics: privacy-friendly, e.g. Plausible/Umami).
 
 ### P2 — Expand
-- IAM, Compute, CI/CD modules (~20 lessons). Compute started: `ec2-basics`, `load-balancers`, `auto-scaling` (done, verified 2026-12-06; no schema change). Search (Ctrl+K). Cheatsheets.
+- IAM, Compute, CI/CD modules (~20 lessons). Compute started: `ec2-basics`, `load-balancers`, `auto-scaling` (done, verified 2026-12-06; no schema change). Cloud basics done: `regions-and-azs`, `shared-responsibility`, `how-you-pay`. IAM done: `users-groups-roles`, `policy-evaluation`, `roles-for-services` (verified 2026-12-06; added IAM node kinds). Search (Ctrl+K). Cheatsheets.
 
 ### P3 — Community
 - Contribution guide polished, lesson template, `lesson-author` Claude skill, good-first-issues.
