@@ -1,0 +1,62 @@
+---
+/** Not found. Both Vercel and Cloudflare Pages serve dist/404.html for unknown paths. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Brand from '../components/ui/Brand.astro';
+import { LESSONS } from '../lessons/index.ts';
+import { stepPath } from '../engine/player.ts';
+
+const first = LESSONS[0];
+---
+
+<BaseLayout title="Page not found" description="This page doesn't exist.">
+  <main id="main" class="nf">
+    <Brand />
+    <div class="nf__card card">
+      <p class="label">404 · dropped</p>
+      <h1>This request didn't reach anything.</h1>
+      <p class="nf__text">
+        There's no page at this address. It may have moved, or the link has a typo.
+      </p>
+      {
+        first && (
+          <a class="btn btn--primary" href={stepPath(first, 0)}>
+            Start with “{first.title}”
+          </a>
+        )
+      }
+    </div>
+    <p class="nf__foot">
+      IsoCloud is free and open source. Not affiliated with or endorsed by Amazon Web Services.
+    </p>
+  </main>
+</BaseLayout>
+
+<style>
+  .nf {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--space-5);
+    min-height: 100dvh;
+    padding: var(--space-5) var(--space-4);
+  }
+  .nf__card {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    max-width: 32rem;
+    padding: var(--space-6);
+  }
+  .nf__card h1 {
+    font-size: var(--text-xl);
+  }
+  .nf__text {
+    color: var(--ink-2);
+    margin-bottom: var(--space-2);
+  }
+  .nf__foot {
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+    text-align: center;
+  }
+</style>

@@ -1,0 +1,22 @@
+Lesson content license
+======================
+
+The lesson content in `src/lessons/**` (lesson text, step text, callouts, scene
+layouts, and outcomes) is licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0).
+
+Copyright (c) 2026 IsoCloud contributors
+
+You are free to share and adapt this material for any purpose, even
+commercially, as long as you give appropriate credit, provide a link to the
+license, and indicate if changes were made.
+
+Summary:   https://creativecommons.org/licenses/by/4.0/
+Full text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The code in this repository (everything outside `src/lessons/**`) is licensed
+under the MIT License — see `LICENSE`.
+
+IsoCloud is not affiliated with or endorsed by Amazon Web Services. AWS and
+related names are trademarks of Amazon.com, Inc. or its affiliates; they are
+used here only to describe the services being taught.
