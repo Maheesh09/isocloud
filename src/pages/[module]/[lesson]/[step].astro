@@ -6,11 +6,9 @@
 import type { GetStaticPaths } from 'astro';
 import LessonLayout from '../../../layouts/LessonLayout.astro';
 import CourseNav from '../../../components/ui/CourseNav.astro';
-import LessonHeader from '../../../components/ui/LessonHeader.astro';
-import Outcomes from '../../../components/ui/Outcomes.astro';
-import Sources from '../../../components/ui/Sources.astro';
 import { StepPlayer } from '../../../engine/StepPlayer.tsx';
-import { LESSONS, lessonsIn } from '../../../lessons/index.ts';
+import { introPath } from '../../../engine/player.ts';
+import { LESSONS } from '../../../lessons/index.ts';
 import type { Lesson } from '../../../engine/types.ts';
 
 export const getStaticPaths = (() =>
@@ -27,18 +25,14 @@ interface Props {
 }
 const { lesson, index } = Astro.props;
 const step = lesson.steps[index]!;
-const siblings = lessonsIn(lesson.module);
-const position = siblings.findIndex((l) => l.slug === lesson.slug) + 1;
 ---
 
-<LessonLayout title={`${step.title} · ${lesson.title}`} description={lesson.summary}>
+<LessonLayout
+  title={`${step.title} · ${lesson.title}`}
+  description={lesson.summary}
+  lessonTitle={lesson.title}
+  lessonHref={introPath(lesson)}
+>
   <CourseNav slot="nav" currentModule={lesson.module} currentSlug={lesson.slug} />
-
-  <StepPlayer client:load lesson={lesson} initialStep={index}>
-    <LessonHeader lesson={lesson} position={position} total={siblings.length} />
-    <Fragment slot="extra">
-      <Outcomes outcomes={lesson.outcomes} />
-      <Sources sources={lesson.sources} />
-    </Fragment>
-  </StepPlayer>
+  <StepPlayer client:load lesson={lesson} initialStep={index} />
 </LessonLayout>

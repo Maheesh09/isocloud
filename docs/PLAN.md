@@ -57,20 +57,43 @@ visual, and most later modules depend on it.
 
 ## 4. Lesson anatomy (UI)
 
+Three screens per lesson: **intro → steps → end**.
+
 ```
-┌───────────────┬───────────────────────────────────────────┬─────────────────┐
-│ Course nav    │ Breadcrumb · Title · meta (time, level)   │ STEP 3 / 10     │
-│ (modules,     │ ┌ Metric cards (2–4) ┐        [Replay][Pause] │ Step title      │
-│  lessons,     │ │                                       │ │ Step text       │
-│  progress)    │ │        Isometric scene (SVG)          │ │ Callout box     │
-│               │ │                                       │ │ (Key idea /     │
-│               │ └ Legend ───────────────────────────────┘ │  Watch out)     │
-│               │ Step timeline  ①─②─③─④─⑤─⑥─⑦─⑧─⑨─⑩      │ [Back] [Next →] │
-└───────────────┴───────────────────────────────────────────┴─────────────────┘
+/networking/request-to-ec2            intro: title, summary, time/level, "You'll learn",
+                                      sources, preview of the scene, ONE button: Start lesson
+/networking/request-to-ec2/1 … /10    the step player (below)
+/networking/request-to-ec2/done       end: what you learned (ticked), sources, Next lesson
+
+Step player (side-by-side):
+┌──────────────────────────────────────────────────────────────────────────┐
+│ ◆ IsoCloud / How a request reaches EC2              [≡ Lessons] [☀ ☾ ▭] │
+├──────────────────────────────────────────────────┬───────────────────────┤
+│ ● Reachable No  ● Stops at Gateway          ↻ ❚❚ │ STEP 3 OF 10          │
+│                                                  │ ▬▬▬▬▬▬▬▭▭▭▭▭▭▭        │
+│                                                  │ [build]               │
+│            Isometric scene (SVG), large          │ Step title (h1)       │
+│                                                  │ Step text …           │
+│                                                  │ ✦ Key idea …          │
+│                                                  │ (first visit) tip     │
+│ ● request ● response                             │ [← Back] [Next: X  →] │
+└──────────────────────────────────────────────────┴───────────────────────┘
 ```
-- Mobile: scene on top, step panel below, course nav in a drawer.
-- Keyboard: ← → step · R replay · Space pause.
-- URL per step: `/networking/request-to-ec2/3`.
+- **Why this layout** (research, Dec 2026):
+  - *Spatial contiguity* (Mayer): words sit next to the picture they explain — the step card is
+    directly beside the scene; no navigation column in between.
+  - *Coherence / signaling* (Mayer): one status line instead of metric cards; the legend shows
+    only the dot kinds on screen this step; one accent colour = one primary action (Next).
+  - *Segmenting* (Mayer) + staged disclosure: learner-paced steps behind Back/Next; Next sits
+    right where reading ends; the last step's Next becomes "Finish lesson".
+  - *Progressive disclosure*: the course list is a drawer ("Lessons") at every width.
+  - *Contextual help over tutorials* (NN/g): one "New here? Press Next or →" tip on the first
+    visit only (`localStorage['isocloud:hint-seen']`), no onboarding tour.
+  - Explorables must guide attention, not drop you in a sandbox (Victor, Red Blob Games):
+    highlighted nodes + "where the dot stops" do the guiding.
+- Mobile: scene on top (pans sideways at a readable size), step card below, Back/Next pinned to
+  the bottom of the screen (thumb reach).
+- Keyboard: ← → step · R replay · Space pause. URL per step: `/networking/request-to-ec2/3`.
 
 ---
 

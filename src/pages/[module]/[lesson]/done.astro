@@ -1,0 +1,63 @@
+---
+/**
+ * Lesson end screen: what you learned, where the facts come from, and one obvious next action.
+ * Static page, no JavaScript.
+ */
+import type { GetStaticPaths } from 'astro';
+import LessonLayout from '../../../layouts/LessonLayout.astro';
+import CourseNav from '../../../components/ui/CourseNav.astro';
+import Outcomes from '../../../components/ui/Outcomes.astro';
+import Sources from '../../../components/ui/Sources.astro';
+import { UI_ICONS } from '../../../components/ui/Icon.tsx';
+import { Scene } from '../../../engine/Scene.tsx';
+import { introPath, stepPath } from '../../../engine/player.ts';
+import { LESSONS } from '../../../lessons/index.ts';
+import type { Lesson } from '../../../engine/types.ts';
+
+export const getStaticPaths = (() =>
+  LESSONS.map((lesson, i) => ({
+    params: { module: lesson.module, lesson: lesson.slug },
+    props: { lesson, next: LESSONS[i + 1] },
+  }))) satisfies GetStaticPaths;
+
+const { lesson, next } = Astro.props as { lesson: Lesson; next?: Lesson };
+---
+
+<LessonLayout
+  title={`Lesson complete · ${lesson.title}`}
+  description={lesson.summary}
+  lessonTitle={lesson.title}
+  lessonHref={introPath(lesson)}
+>
+  <CourseNav slot="nav" currentModule={lesson.module} currentSlug={lesson.slug} />
+
+  <main id="main" class="intro">
+    <div class="intro__text">
+      <p class="intro__eyebrow label">Lesson complete</p>
+      <h1 class="intro__title">Nice work.</h1>
+      <p class="intro__summary">You finished “{lesson.title}”.</p>
+      <div class="intro__learn card">
+        <Outcomes outcomes={lesson.outcomes} done />
+        <Sources sources={lesson.sources} />
+      </div>
+      {
+        next ? (
+          <a class="btn btn--primary intro__start" href={introPath(next)}>
+            Next lesson: {next.title}
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d={UI_ICONS.right} /></svg>
+          </a>
+        ) : (
+          <p class="intro__fine">More Networking lessons are on the way.</p>
+        )
+      }
+      <a class="btn intro__again" href={stepPath(lesson, 0)}>
+        <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d={UI_ICONS.replay} /></svg>
+        Go through it again
+      </a>
+    </div>
+
+    <figure class="intro__visual card" aria-hidden="true">
+      <Scene nodes={lesson.scene.nodes} edges={lesson.scene.edges} label={`Preview of the ${lesson.title} scene`} />
+    </figure>
+  </main>
+</LessonLayout>

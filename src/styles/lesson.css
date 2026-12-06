@@ -1,28 +1,49 @@
 /*
- * Lesson page regions rendered by StepPlayer (React), so these are global classes.
- * Grid placement lives in LessonLayout (areas: nav | main | panel).
+ * Lesson pages: the step player (scene | step card), plus the intro and end screens.
+ * Global classes because StepPlayer is React.
+ *
+ * Layout rationale (see PLAN §4): the step text sits right next to the scene it explains
+ * (spatial contiguity); one primary action (Next) sits where reading ends; everything
+ * secondary (status, replay/pause, legend) is a quiet overlay on the scene.
  */
 
-/* ---------- Lesson card (centre) ---------- */
-.lesson-main {
-  grid-area: main;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  min-width: 0;
-  padding: var(--space-5);
-  animation: rise var(--dur-slow) var(--ease-out) 60ms both;
+/* ============================================================
+ * Step player
+ * ============================================================ */
+.player {
+  --panel-w: 25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panel-w);
+  gap: var(--gutter);
+  max-width: 1600px;
+  margin: 0 auto;
+  /* Fill the viewport below the top bar: scene, text and Next are visible without scrolling. */
+  height: calc(100dvh - var(--header-h) - 2 * var(--gutter));
+  min-height: 30rem;
 }
 
-/* ---------- Stage: sunken rounded well with an isometric grid ---------- */
-.stage {
+.player__stage {
   position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+.player__panel {
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-5);
+  animation: rise var(--dur-slow) var(--ease-out) 80ms both;
+}
+
+/* ---------- Stage: the scene fills the card; overlays sit on top ---------- */
+.stage {
+  position: relative;
+  height: 100%;
   background: var(--paper-sunken);
-  border: var(--rule-w) solid var(--rule-strong);
-  border-radius: var(--radius-md);
-  overflow: hidden;
   isolation: isolate;
 }
 /* 2:1 isometric diamond grid (TILE_W:TILE_H = 2:1). Mask so the colour is a token. */
@@ -42,44 +63,48 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(ellipse at center, transparent 50%, var(--paper-sunken) 100%);
+  background: radial-gradient(ellipse at center, transparent 55%, var(--paper-sunken) 100%);
   pointer-events: none;
 }
-.stage__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-3) 0;
-}
-.stage__metrics {
-  flex: 1 1 18rem;
-  min-width: 0;
-}
 .stage__canvas {
-  position: relative;
+  position: absolute;
+  inset: 0;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  height: clamp(18rem, 48vh, 34rem);
-  padding: var(--space-4);
+  /* room for the overlays above and below the drawing */
+  padding: 4rem var(--space-5) 3rem;
 }
-.stage__legend {
-  padding: var(--space-2) var(--space-4) var(--space-3);
+.stage__top,
+.stage__bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: var(--z-stage-ui);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  pointer-events: none; /* only the controls themselves take clicks */
 }
-/* "Swipe" hint: phones only (see media query). */
+.stage__top {
+  top: 0;
+}
+.stage__bottom {
+  bottom: 0;
+  align-items: flex-end;
+}
+.stage__top > *,
+.stage__bottom > * {
+  pointer-events: auto;
+}
 .stage__hint {
   display: none;
   margin: 0;
-  padding: var(--space-1) var(--space-4) 0;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--ink-3);
-  text-align: center;
-}
-.stage__legend:empty {
-  display: none;
 }
 .stage__corner {
   position: absolute;
@@ -88,39 +113,17 @@
   border-color: var(--ink-3);
   border-style: solid;
   border-width: 0;
-  opacity: 0.6;
+  opacity: 0.45;
   pointer-events: none;
 }
-.stage__corner--tl { top: 8px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
-.stage__corner--tr { top: 8px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
-.stage__corner--bl { bottom: 8px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-.stage__corner--br { bottom: 8px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-
-.lesson-timeline {
-  padding: var(--space-4);
-  border: var(--rule-w) solid var(--rule-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-/* ---------- Step panel (right) ---------- */
-.step-panel {
-  grid-area: panel;
-  position: sticky;
-  top: var(--sticky-top);
-  display: flex;
-  flex-direction: column;
-  gap: var(--gutter);
-  animation: rise var(--dur-slow) var(--ease-out) 120ms both;
-}
-.step-panel__card {
-  display: flex;
-  flex-direction: column;
-  min-height: min(34rem, calc(100dvh - var(--sticky-top) - 12rem));
-  padding: var(--space-5);
-}
-.step-panel__extra {
-  padding: var(--space-4) var(--space-5);
+.stage__corner--tl { top: 10px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.stage__corner--tr { top: 10px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.stage__corner--bl { bottom: 10px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.stage__corner--br { bottom: 10px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+/* Overlays replace the corner marks where they would collide. */
+.stage__corner--tl,
+.stage__corner--tr {
+  display: none;
 }
 
 @keyframes rise {
@@ -130,15 +133,30 @@
   }
 }
 
-/* ---------- < 760px: single column ---------- */
-@media (max-width: 759.98px) {
-  .lesson-main {
-    padding: var(--space-4);
+/* ---------- Medium screens: narrower panel ---------- */
+@media (max-width: 1099.98px) {
+  .player {
+    --panel-w: 21rem;
   }
-  /* Phones: keep the scene readable and let it pan sideways instead of shrinking it. */
+}
+
+/* ---------- Phones: scene on top, text below, Back/Next pinned to the bottom ---------- */
+@media (max-width: 759.98px) {
+  .player {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+  }
+  .player__stage {
+    height: clamp(19rem, 92vw, 26rem);
+  }
+  .player__panel {
+    overflow: visible;
+    padding: var(--space-4) var(--space-4) 0;
+  }
+  /* Keep the scene readable and let it pan sideways instead of shrinking it. */
   .stage__canvas {
-    height: clamp(17rem, 80vw, 22rem);
-    padding: var(--space-2);
+    padding: 3.5rem var(--space-2) 2.5rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: thin;
@@ -153,30 +171,96 @@
   .stage__hint {
     display: block;
   }
-  .stage__bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .stage__metrics {
-    flex: none; /* the row layout's 18rem basis would become a height here */
-  }
-  .stage__metrics .metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .stage__metrics .metric {
-    min-width: 0;
-  }
-  .controls {
-    justify-content: stretch;
-  }
-  .controls .btn {
-    flex: 1;
-  }
-  .step-panel {
-    position: static;
-  }
-  .step-panel__card {
+}
+
+/* ============================================================
+ * Intro and end screens (static Astro pages)
+ * ============================================================ */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--space-6);
+  align-items: center;
+  max-width: 1200px;
+  min-height: calc(100dvh - var(--header-h) - 2 * var(--gutter) - 3rem);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+}
+.intro__text {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.intro__eyebrow {
+  margin: 0;
+}
+.intro__title {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
+  line-height: 1.05;
+}
+.intro__summary {
+  max-width: 38ch;
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+.intro__meta {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.intro__learn {
+  width: 100%;
+  max-width: 30rem;
+  padding: var(--space-4) var(--space-5);
+}
+.intro__start {
+  min-height: 3rem;
+  padding: 0 var(--space-6);
+  font-size: var(--text-sm);
+}
+.btn.intro__again {
+  box-shadow: none;
+}
+.intro__fine {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+.intro__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: var(--space-5);
+  overflow: hidden;
+}
+.intro__visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper-sunken);
+  z-index: -1;
+}
+.intro__visual .iso-scene {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 859.98px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
     min-height: 0;
+    padding: var(--space-3) var(--space-1);
+  }
+  .intro__visual {
+    order: -1;
+    aspect-ratio: 16 / 10;
+    padding: var(--space-3);
+  }
+  .intro__start {
+    width: 100%;
   }
 }

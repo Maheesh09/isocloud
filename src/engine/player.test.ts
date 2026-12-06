@@ -2,7 +2,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   clampStep,
+  donePath,
   firstShown,
+  introPath,
   keyAction,
   metricsAt,
   nodeStatesAt,
@@ -87,6 +89,12 @@ describe('stepPath / parseStep', () => {
   it('uses 1-based step numbers in URLs', () => {
     assert.equal(stepPath(lesson, 0), '/networking/demo/1');
     assert.equal(stepPath(lesson, 3), '/networking/demo/4');
+  });
+
+  it('has intro and done paths around the steps', () => {
+    assert.equal(introPath(lesson), '/networking/demo');
+    assert.equal(donePath(lesson), '/networking/demo/done');
+    assert.equal(parseStep('done', 4), null);
   });
 
   it('parses valid step numbers only', () => {

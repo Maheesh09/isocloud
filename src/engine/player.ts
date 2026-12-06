@@ -45,6 +45,16 @@ export function stepPath(lesson: Pick<Lesson, 'module' | 'slug'>, index: number)
   return `/${lesson.module}/${lesson.slug}/${index + 1}`;
 }
 
+/** URL path of the lesson's intro (Start) screen. */
+export function introPath(lesson: Pick<Lesson, 'module' | 'slug'>): string {
+  return `/${lesson.module}/${lesson.slug}`;
+}
+
+/** URL path of the lesson's end (recap) screen. */
+export function donePath(lesson: Pick<Lesson, 'module' | 'slug'>): string {
+  return `/${lesson.module}/${lesson.slug}/done`;
+}
+
 /** 0-based index from a 1-based URL segment, or null if it is not a valid step. */
 export function parseStep(segment: string | undefined, count: number): number | null {
   if (segment === undefined || !/^\d+$/.test(segment)) return null;

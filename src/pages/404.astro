@@ -3,7 +3,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Brand from '../components/ui/Brand.astro';
 import { LESSONS } from '../lessons/index.ts';
-import { stepPath } from '../engine/player.ts';
+import { introPath } from '../engine/player.ts';
 
 const first = LESSONS[0];
 ---
@@ -19,7 +19,7 @@ const first = LESSONS[0];
       </p>
       {
         first && (
-          <a class="btn btn--primary" href={stepPath(first, 0)}>
+          <a class="btn btn--primary" href={introPath(first)}>
             Start with “{first.title}”
           </a>
         )

@@ -1,17 +1,27 @@
 ---
-/** "You'll learn" checklist. Ticking off comes with progress tracking (P1). */
+/** "You'll learn" checklist (intro), or "What you learned" with ticks (end screen). */
+import { UI_ICONS } from './Icon.tsx';
+
 interface Props {
   outcomes: string[];
+  /** End screen: show every item ticked. */
+  done?: boolean;
 }
-const { outcomes } = Astro.props;
+const { outcomes, done = false } = Astro.props;
 ---
 
-<h2 class="label label--ink">You'll learn</h2>
+<h2 class="label label--ink">{done ? 'What you learned' : "You'll learn"}</h2>
 <ul class="outcomes">
   {
     outcomes.map((o) => (
       <li>
-        <span class="check" aria-hidden="true" />
+        <span class:list={['check', { 'check--done': done }]} aria-hidden="true">
+          {done && (
+            <svg class="icon" viewBox="0 0 24 24" width="12" height="12">
+              <path d={UI_ICONS.check} />
+            </svg>
+          )}
+        </span>
         {o}
       </li>
     ))
@@ -34,11 +44,18 @@ const { outcomes } = Astro.props;
     gap: var(--space-3);
   }
   .check {
+    display: grid;
+    place-items: center;
     flex: none;
     width: 1rem;
     height: 1rem;
     border: var(--rule-w) solid var(--ink-3);
     border-radius: var(--radius-xs);
     background: var(--surface);
+  }
+  .check--done {
+    color: var(--marker-ink);
+    background: var(--marker);
+    border-color: var(--marker);
   }
 </style>

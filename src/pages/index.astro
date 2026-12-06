@@ -3,8 +3,8 @@
  * TEMPORARY: the home page arrives in P1. Until then, send visitors to the first lesson.
  */
 import { LESSONS } from '../lessons/index.ts';
-import { stepPath } from '../engine/player.ts';
+import { introPath } from '../engine/player.ts';
 
 const first = LESSONS[0];
-return Astro.redirect(first ? stepPath(first, 0) : '/');
+return Astro.redirect(first ? introPath(first) : '/');
 ---

@@ -1,18 +1,23 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import type { Callout, Step } from '../../engine/types.ts';
 import { Icon, type IconName } from './Icon.tsx';
 import { RichText } from './RichText.tsx';
 
 interface StepPanelProps {
   step: Step;
-  index: number;
-  count: number;
+  /** Progress dots, rendered above the title. */
+  progress: ReactNode;
   /** Short name of the next step (shown on the Next button). */
   nextLabel?: string;
   prevHref?: string;
+  /** Next step, or undefined on the last step. */
   nextHref?: string;
+  /** End screen (used by "Finish" on the last step). */
+  doneHref: string;
   onPrev: () => void;
   onNext: () => void;
+  /** First visit: show a one-time tip next to the Next button. */
+  showHint?: boolean;
 }
 
 const CALLOUT: Record<Callout['type'], { label: string; icon: IconName }> = {
@@ -22,30 +27,35 @@ const CALLOUT: Record<Callout['type'], { label: string; icon: IconName }> = {
 };
 
 /**
- * Step title, text and callout, plus Back / Next.
- * The text region is a polite live region so screen readers hear each new step;
- * it is keyed by step so it fades in fresh (no animation with reduced motion).
+ * The step card: progress, title (the page's h1), text, callout, then Back / Next right under
+ * the text — the one primary action sits where reading ends (no hunting at the bottom of a
+ * tall panel). The text region is a polite live region so screen readers hear each new step.
  * Back/Next are real links (work without JS); plain clicks are handled in place.
  */
-export function StepPanel({ step, index, count, nextLabel, prevHref, nextHref, onPrev, onNext }: Readonly<StepPanelProps>) {
-  const last = index === count - 1;
+export function StepPanel({
+  step,
+  progress,
+  nextLabel,
+  prevHref,
+  nextHref,
+  doneHref,
+  onPrev,
+  onNext,
+  showHint = false,
+}: Readonly<StepPanelProps>) {
   const callout = step.callout ? CALLOUT[step.callout.type] : null;
   return (
     <div className="step">
-      <div className="step__head">
-        <span className="label label--ink">
-          Step {index + 1} / {count}
-        </span>
-        {step.badge && (
-          <span className="chip step__badge" data-badge={step.badge}>
-            {step.badge}
-          </span>
-        )}
-      </div>
+      {progress}
 
-      <div aria-live="polite" aria-atomic="true">
+      <div className="step__live" aria-live="polite" aria-atomic="true">
         <div key={step.id} className="step__body">
-          <h2 className="step__title">{step.title}</h2>
+          {step.badge && (
+            <span className="chip step__badge" data-badge={step.badge}>
+              {step.badge}
+            </span>
+          )}
+          <h1 className="step__title">{step.title}</h1>
           <p className="step__text">
             <RichText text={step.text} />
           </p>
@@ -66,36 +76,43 @@ export function StepPanel({ step, index, count, nextLabel, prevHref, nextHref, o
       </div>
 
       <div className="step__nav">
-        {prevHref ? (
-          <a className="btn" href={prevHref} onClick={intercept(onPrev)} aria-keyshortcuts="ArrowLeft">
-            <Icon name="left" /> Back
-          </a>
-        ) : (
-          <button type="button" className="btn" disabled>
-            <Icon name="left" /> Back
-          </button>
+        {showHint && (
+          <p className="step__hint" role="note">
+            New here? Press <strong>Next</strong> or <kbd>→</kbd> to move through the lesson.
+          </p>
         )}
-        {!last && nextHref ? (
-          <a
-            className="btn btn--primary step__next"
-            href={nextHref}
-            onClick={intercept(onNext)}
-            aria-keyshortcuts="ArrowRight"
-          >
-            <span>Next{nextLabel ? `: ${nextLabel}` : ''}</span>
-            <Icon name="right" />
-          </a>
-        ) : (
-          <button type="button" className="btn btn--primary step__next" disabled>
-            <span>Lesson complete</span>
-            <Icon name="check" />
-          </button>
-        )}
+        <div className="step__buttons">
+          {prevHref ? (
+            <a className="btn step__back" href={prevHref} onClick={intercept(onPrev)} aria-keyshortcuts="ArrowLeft">
+              <Icon name="left" /> Back
+            </a>
+          ) : (
+            <span className="btn step__back" aria-disabled="true">
+              <Icon name="left" /> Back
+            </span>
+          )}
+          {nextHref ? (
+            <a
+              className="btn btn--primary step__next"
+              href={nextHref}
+              onClick={intercept(onNext)}
+              aria-keyshortcuts="ArrowRight"
+            >
+              <span>Next{nextLabel ? `: ${nextLabel}` : ''}</span>
+              <Icon name="right" />
+            </a>
+          ) : (
+            <a className="btn btn--primary step__next" href={doneHref}>
+              <span>Finish lesson</span>
+              <Icon name="check" />
+            </a>
+          )}
+        </div>
+        <p className="label step__keys">
+          <kbd>←</kbd>
+          <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause
+        </p>
       </div>
-      <p className="step__keys label">
-        <kbd>←</kbd>
-        <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause
-      </p>
     </div>
   );
 }

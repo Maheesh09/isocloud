@@ -1,31 +1,33 @@
 import '../components/ui/ui.css';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controls } from '../components/ui/Controls.tsx';
 import { FlowLegend } from '../components/ui/FlowLegend.tsx';
-import { MetricCards } from '../components/ui/MetricCards.tsx';
+import { StatusLine } from '../components/ui/StatusLine.tsx';
 import { StepPanel } from '../components/ui/StepPanel.tsx';
-import { StepTimeline } from '../components/ui/StepTimeline.tsx';
+import { StepProgress } from '../components/ui/StepProgress.tsx';
 import { stepLabel } from '../components/ui/stepLabel.ts';
 import { Scene } from './Scene.tsx';
-import { clampStep, keyAction, metricsAt, nodeStatesAt, parseStep, stepPath } from './player.ts';
+import { clampStep, donePath, keyAction, metricsAt, nodeStatesAt, parseStep, stepPath } from './player.ts';
 import type { FlowKind, Lesson } from './types.ts';
 
 interface StepPlayerProps {
   lesson: Lesson;
   /** 0-based step from the URL. */
   initialStep: number;
-  /** Lesson header (static HTML from Astro), shown above the stage. */
-  children?: ReactNode;
-  /** Extra card under the step panel (e.g. "You'll learn"), static HTML from Astro. */
-  extra?: ReactNode;
 }
 
+/** Set once the learner has moved between steps; hides the first-run tip for good. */
+const HINT_KEY = 'isocloud:hint-seen';
+
 /**
- * Lesson player: owns the current step, pause and replay; keeps the URL in sync
- * (/module/lesson/N via pushState, back/forward via popstate) and handles the keyboard
- * (← / → step, R replay, Space pause). Renders the lesson card and the step panel.
+ * Lesson player. Two regions, side by side (stacked on phones):
+ *   stage — the scene, with status, controls and legend as quiet overlays;
+ *   panel — progress, step text, callout and Back / Next right under the text.
+ * Owns the current step, pause and replay; keeps the URL in sync (/module/lesson/N via
+ * pushState, back/forward via popstate) and handles the keyboard (← / → step, R replay,
+ * Space pause).
  */
-export function StepPlayer({ lesson, initialStep, children, extra }: Readonly<StepPlayerProps>) {
+export function StepPlayer({ lesson, initialStep }: Readonly<StepPlayerProps>) {
   const count = lesson.steps.length;
   const [index, setIndex] = useState(() => clampStep(lesson, initialStep));
   const [paused, setPaused] = useState(false);
@@ -35,6 +37,28 @@ export function StepPlayer({ lesson, initialStep, children, extra }: Readonly<St
 
   const step = lesson.steps[index]!;
 
+  // One-time "how to move on" tip (contextual help, not a tutorial). Hidden in the server
+  // render; shown after mount only if the learner has never changed step before.
+  const [hint, setHint] = useState(false);
+  const hintRef = useRef(false);
+  hintRef.current = hint;
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(HINT_KEY)) setHint(true);
+    } catch {
+      /* storage blocked: no tip */
+    }
+  }, []);
+  const dismissHint = useCallback(() => {
+    if (!hintRef.current) return;
+    setHint(false);
+    try {
+      localStorage.setItem(HINT_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   /** Show step i: restart flows, unpause, and (optionally) push a history entry. */
   const show = useCallback(
     (i: number, push: boolean) => {
@@ -43,9 +67,10 @@ export function StepPlayer({ lesson, initialStep, children, extra }: Readonly<St
       setIndex(next);
       setPaused(false);
       setRun((r) => r + 1);
+      dismissHint();
       if (push) history.pushState({ step: next }, '', stepPath(lesson, next));
     },
-    [lesson],
+    [lesson, dismissHint],
   );
   const goTo = useCallback((i: number) => show(i, true), [show]);
   const replay = useCallback(() => {
@@ -124,23 +149,14 @@ export function StepPlayer({ lesson, initialStep, children, extra }: Readonly<St
 
   const states = useMemo(() => nodeStatesAt(lesson, index), [lesson, index]);
   const metrics = useMemo(() => metricsAt(lesson, index), [lesson, index]);
-  const legendKinds = useMemo(
-    () => new Set<FlowKind>(lesson.steps.flatMap((s) => (s.flows ?? []).map((f) => f.kind))),
-    [lesson],
-  );
+  // Legend: only the dot kinds on screen in this step (signaling, not a key to memorise).
+  const legendKinds = useMemo(() => new Set<FlowKind>((step.flows ?? []).map((f) => f.kind)), [step]);
   const hrefFor = useCallback((i: number) => stepPath(lesson, i), [lesson]);
 
   return (
-    <>
-      <main id="main" className="lesson-main card">
-        {children}
+    <div className="player">
+      <main id="main" className="player__stage card">
         <section className="stage" aria-label="Scene">
-          <div className="stage__bar">
-            <div className="stage__metrics">
-              <MetricCards metrics={metrics} />
-            </div>
-            <Controls paused={paused} onReplay={replay} onTogglePause={togglePause} />
-          </div>
           <div
             ref={canvas}
             className="stage__canvas"
@@ -162,33 +178,32 @@ export function StepPlayer({ lesson, initialStep, children, extra }: Readonly<St
               label={`Diagram for step ${index + 1}: ${step.title}. The step text describes what it shows.`}
             />
           </div>
-          <p className="stage__hint" aria-hidden="true">
-            ← swipe to see the whole picture →
-          </p>
-          <div className="stage__legend">
+          <div className="stage__top">
+            <StatusLine metrics={metrics} />
+            <Controls paused={paused} onReplay={replay} onTogglePause={togglePause} />
+          </div>
+          <div className="stage__bottom">
             <FlowLegend kinds={legendKinds} />
+            <p className="stage__hint" aria-hidden="true">
+              ← swipe →
+            </p>
           </div>
         </section>
-        <div className="lesson-timeline">
-          <StepTimeline steps={lesson.steps} current={index} hrefFor={hrefFor} onSelect={goTo} />
-        </div>
       </main>
 
-      <aside className="step-panel" aria-label="Step">
-        <div className="card step-panel__card">
-          <StepPanel
-            step={step}
-            index={index}
-            count={count}
-            nextLabel={lesson.steps[index + 1] && stepLabel(lesson.steps[index + 1]!.id)}
-            prevHref={index > 0 ? hrefFor(index - 1) : undefined}
-            nextHref={index < count - 1 ? hrefFor(index + 1) : undefined}
-            onPrev={() => goTo(index - 1)}
-            onNext={() => goTo(index + 1)}
-          />
-        </div>
-        {extra && <div className="card step-panel__extra">{extra}</div>}
+      <aside className="player__panel card" aria-label="Step">
+        <StepPanel
+          step={step}
+          progress={<StepProgress steps={lesson.steps} current={index} hrefFor={hrefFor} onSelect={goTo} />}
+          nextLabel={lesson.steps[index + 1] && stepLabel(lesson.steps[index + 1]!.id)}
+          prevHref={index > 0 ? hrefFor(index - 1) : undefined}
+          nextHref={index < count - 1 ? hrefFor(index + 1) : undefined}
+          doneHref={donePath(lesson)}
+          onPrev={() => goTo(index - 1)}
+          onNext={() => goTo(index + 1)}
+          showHint={hint}
+        />
       </aside>
-    </>
+    </div>
   );
 }

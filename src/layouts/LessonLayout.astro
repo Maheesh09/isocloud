@@ -1,12 +1,10 @@
 ---
 /**
- * Lesson page shell: top bar, then course nav | lesson card | step panel.
- * The default slot must render `.lesson-main` and `.step-panel` (StepPlayer does);
- * they are placed by grid area. Astro islands use display: contents, so they sit in the grid.
+ * Lesson page shell: a slim top bar, the course list as a drawer, and the page body.
  *
- * ≥1180px  three columns.
- * <1180px  nav becomes a drawer (native popover, no JS); lesson + panel side by side.
- * <760px   one column: lesson (scene) on top, step panel below.
+ * The course list is a drawer at every width (native popover, no JS needed): during a lesson it
+ * is secondary, so it stays out of the way until asked for (progressive disclosure).
+ * The body is whatever the page renders: the step player, the intro, or the end screen.
  */
 import '../styles/lesson.css';
 import BaseLayout from './BaseLayout.astro';
@@ -16,37 +14,52 @@ import ThemeToggle from '../components/ui/ThemeToggle.astro';
 interface Props {
   title: string;
   description?: string;
+  /** Lesson name shown in the top bar (context while you learn). */
+  lessonTitle?: string;
+  /** Where the lesson name links to (the lesson's intro). */
+  lessonHref?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, lessonTitle, lessonHref } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description}>
   <header class="topbar">
-    <Brand />
+    <div class="topbar__left">
+      <Brand />
+      {
+        lessonTitle && (
+          <>
+            <span class="topbar__sep" aria-hidden="true">/</span>
+            <a class="topbar__lesson" href={lessonHref}>
+              {lessonTitle}
+            </a>
+          </>
+        )
+      }
+    </div>
     <div class="topbar__actions">
-      <ThemeToggle />
       <button class="btn btn--ghost topbar__menu" popovertarget="course-nav" aria-controls="course-nav">
         <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
           <path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
         </svg>
         Lessons
       </button>
+      <ThemeToggle />
     </div>
   </header>
 
-  <div class="lesson">
-    <nav id="course-nav" class="nav" popover aria-label="Course">
-      <button class="btn btn--ghost nav__close" popovertarget="course-nav" popovertargetaction="hide">
-        <span class="visually-hidden">Close lessons</span>
-        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-          <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-        </svg>
-      </button>
-      <div class="nav__course"><slot name="nav" /></div>
-      <div class="nav__footer card"><slot name="nav-footer" /></div>
-    </nav>
+  <nav id="course-nav" class="nav" popover aria-label="Course">
+    <button class="btn btn--ghost nav__close" popovertarget="course-nav" popovertargetaction="hide">
+      <span class="visually-hidden">Close lessons</span>
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </button>
+    <slot name="nav" />
+  </nav>
 
+  <div class="page">
     <slot />
   </div>
 
@@ -56,12 +69,13 @@ const { title, description } = Astro.props;
 </BaseLayout>
 
 <script>
-  // Drawer (small screens): move focus into the course nav when it opens.
+  // Drawer: move focus into the course list when it opens.
   // The native popover already handles Esc and click-outside to close.
   const nav = document.getElementById('course-nav');
   nav?.addEventListener('toggle', (e) => {
     if ((e as ToggleEvent).newState !== 'open') return;
-    const target = nav.querySelector<HTMLElement>('[aria-current="page"]') ?? nav.querySelector<HTMLElement>('a, summary');
+    const target =
+      nav.querySelector<HTMLElement>('[aria-current="page"]') ?? nav.querySelector<HTMLElement>('a, summary');
     target?.focus();
   });
 </script>
@@ -75,106 +89,69 @@ const { title, description } = Astro.props;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-4);
     height: var(--header-h);
     padding: 0 var(--space-5);
     background: var(--paper);
-    border-bottom: var(--rule-w) solid var(--rule-strong);
+    border-bottom: var(--rule-w) solid var(--rule);
+  }
+  .topbar__left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .topbar__sep {
+    color: var(--ink-3);
+  }
+  .topbar__lesson {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .topbar__lesson:hover {
+    color: var(--ink);
   }
   .topbar__actions {
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--space-2);
   }
-  .topbar__menu {
-    display: none;
-  }
 
-  /* ---------- Grid ---------- */
-  .lesson {
-    --sticky-top: calc(var(--header-h) + var(--gutter));
-    display: grid;
-    grid-template-columns: var(--nav-w) minmax(0, 1fr) var(--panel-w);
-    grid-template-areas: 'nav main panel';
-    gap: var(--gutter);
-    padding: var(--gutter);
-    align-items: start;
-  }
-
-  /* ---------- Nav ---------- */
+  /* ---------- Course drawer (all widths) ---------- */
   .nav {
-    grid-area: nav;
-    /* reset UA popover styles; on desktop the nav is a normal column */
-    display: flex;
-    flex-direction: column;
-    gap: var(--gutter);
-    position: sticky;
-    inset: var(--sticky-top) auto auto auto;
-    width: auto;
-    max-height: calc(100dvh - var(--sticky-top) - var(--gutter));
+    /* override UA popover centring: slide in from the left */
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(22rem, 88vw);
+    height: 100dvh;
+    max-height: none;
     margin: 0;
-    padding: 0;
+    padding: var(--space-4);
     overflow: auto;
     color: var(--ink);
-    background: transparent;
+    background: var(--paper);
     border: 0;
-    animation: rise var(--dur-slow) var(--ease-out) both;
+    border-inline-end: var(--rule-w) solid var(--rule-strong);
+    box-shadow: var(--shadow-soft);
+  }
+  .nav:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    animation: slide-in var(--dur-base) var(--ease-out);
+  }
+  .nav::backdrop {
+    background: rgb(0 0 0 / 0.45);
   }
   .nav__close {
-    display: none;
     align-self: flex-end;
     padding: 0 var(--space-2);
-  }
-  .nav__course {
-    padding: var(--space-2) var(--space-2) 0;
-  }
-  .nav__footer {
-    margin-top: auto;
-    padding: var(--space-4);
-  }
-  .nav__footer:empty {
-    display: none;
-  }
-
-  /* ---------- Footer ---------- */
-  .footer {
-    padding: 0 var(--space-5) var(--space-4);
-    font-size: var(--text-xs);
-    color: var(--ink-3);
-  }
-
-  /* ---------- < 1180px: nav becomes a drawer ---------- */
-  @media (max-width: 1179.98px) {
-    .topbar__menu {
-      display: inline-flex;
-    }
-    .lesson {
-      grid-template-columns: minmax(0, 1fr) var(--panel-w);
-      grid-template-areas: 'main panel';
-    }
-    .nav {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: min(var(--nav-w) + 2rem, 88vw);
-      max-height: none;
-      height: 100dvh;
-      padding: var(--space-4);
-      background: var(--paper);
-      border-inline-end: var(--rule-w) solid var(--rule-strong);
-      box-shadow: var(--shadow-soft);
-      animation: none;
-    }
-    .nav:not(:popover-open) {
-      display: none;
-    }
-    .nav:popover-open {
-      animation: slide-in var(--dur-base) var(--ease-out);
-    }
-    .nav::backdrop {
-      background: rgb(10 16 32 / 0.4);
-    }
-    .nav__close {
-      display: inline-flex;
-    }
   }
   @keyframes slide-in {
     from {
@@ -182,15 +159,30 @@ const { title, description } = Astro.props;
     }
   }
 
-  /* ---------- < 760px: single column ---------- */
+  /* ---------- Body + footer ---------- */
+  .page {
+    padding: var(--gutter);
+  }
+  .footer {
+    padding: 0 var(--space-5) var(--space-4);
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+
   @media (max-width: 759.98px) {
     .topbar {
-      padding: 0 var(--space-4);
+      gap: var(--space-2);
+      padding: 0 var(--space-3);
     }
-    .lesson {
+    .topbar__sep,
+    .topbar__lesson {
+      display: none;
+    }
+    .topbar__menu {
+      padding: 0 var(--space-2);
+    }
+    .page {
       --gutter: var(--space-3);
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'main' 'panel';
     }
   }
 </style>

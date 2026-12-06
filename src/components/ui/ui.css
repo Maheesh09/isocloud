@@ -1,14 +1,6 @@
-/* Lesson UI components (React). Global classes, tokens only. */
-
-/* ---------- Icons ---------- */
-.icon {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+/* Lesson UI components (React). Global classes, tokens only.
+ * Where a rule overrides a global class (.btn, .label), it uses two classes so it wins
+ * regardless of stylesheet order. */
 
 /* ---------- Motion (all switched off by reduced motion in global.css) ---------- */
 @keyframes step-in {
@@ -26,9 +18,18 @@
     transform: scale(1.06);
   }
 }
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
 
-/* ---------- Metric cards ---------- */
-.metrics {
+/* ---------- Status line (scene overlay) ---------- */
+.status {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
@@ -36,51 +37,83 @@
   margin: 0;
   padding: 0;
 }
-.metric {
-  --accent: var(--rule-strong);
-  display: grid;
-  gap: 2px;
-  min-width: 7.5rem;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: var(--rule-w) solid var(--rule-strong);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius-sm);
+.status__item {
+  --tone: var(--ink-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.3rem 0.7rem;
+  font-size: var(--text-xs);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: var(--hairline) solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(4px);
 }
-.metric__value {
-  justify-self: start;
+.status__item[data-tone='good'] { --tone: var(--tone-good); }
+.status__item[data-tone='bad'] { --tone: var(--tone-bad); }
+.status__item[data-tone='warn'] { --tone: var(--tone-warn); }
+.status__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.status__label {
+  color: var(--ink-2);
+}
+.status__value {
   font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  transform-origin: left center;
+  font-weight: 600;
+  color: var(--ink);
   animation: pop var(--dur-slow) var(--ease-out);
 }
-.metric[data-tone='bad'] { --accent: var(--tone-bad); }
-.metric[data-tone='bad'] strong { color: var(--tone-bad); }
-.metric[data-tone='good'] { --accent: var(--tone-good); }
-.metric[data-tone='good'] strong { color: var(--tone-good); }
-.metric[data-tone='warn'] { --accent: var(--tone-warn); }
-.metric[data-tone='warn'] strong { color: var(--tone-warn); }
+.status__item[data-tone='good'] .status__value,
+.status__item[data-tone='bad'] .status__value,
+.status__item[data-tone='warn'] .status__value {
+  color: var(--tone);
+}
 
-/* ---------- Controls ---------- */
+/* ---------- Scene controls (icon buttons) ---------- */
 .controls {
   display: flex;
-  gap: var(--space-2);
+  flex: none;
+  gap: var(--space-1);
 }
-.controls .btn {
-  min-width: 6.25rem;
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--ink-2);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: var(--hairline) solid var(--rule-strong);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.icon-btn:hover {
+  color: var(--ink);
+  border-color: var(--ink-3);
 }
 
-/* ---------- Legend ---------- */
+/* ---------- Legend (scene overlay; only this step's dot kinds) ---------- */
 .legend {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-1) var(--space-3);
   margin: 0;
-  padding: 0;
+  padding: 0.25rem 0.65rem;
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   color: var(--ink-2);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(4px);
 }
 .legend li {
   display: flex;
@@ -88,115 +121,74 @@
   gap: var(--space-2);
 }
 .legend__dot {
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.65rem;
+  height: 0.65rem;
   border-radius: 50%;
   background: var(--dot);
-  border: 1.5px solid var(--block-stroke);
+  border: 1.5px solid var(--dot-stroke);
 }
 
-/* ---------- Step timeline ---------- */
-.timeline-head {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: var(--space-3);
-}
-.timeline {
-  position: relative; /* offset parent for scroll-into-view */
-  list-style: none;
+/* ---------- Progress (top of the step card) ---------- */
+.progress {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(4.25rem, 1fr);
+  gap: var(--space-2);
+}
+.label.progress__count {
   margin: 0;
-  padding: 2px 2px var(--space-1);
-  overflow-x: auto;
 }
-.tl-step {
+.progress__count span {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.progress__track {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+}
+.progress__track li {
+  flex: 1;
+}
+.progress__seg {
   position: relative;
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--rule-strong);
+  transition: background var(--dur-base) var(--ease-out);
 }
-.tl-step:not(:last-child)::after {
+/* Bigger hit area than the 6px bar (touch-friendly) without changing the look. */
+.progress__seg::before {
   content: '';
   position: absolute;
-  top: calc(0.95rem + 2px);
-  left: calc(50% + 1.05rem);
-  right: calc(-50% + 1.05rem);
-  height: var(--rule-w);
-  background: var(--rule-strong);
+  inset: -10px 0;
 }
-.tl-step.is-done:not(:last-child)::after {
+.progress__seg:hover {
   background: var(--ink-3);
 }
-.tl-step__btn {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  padding: 2px 0;
-  background: none;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
+.progress__seg[data-state='done'] {
+  background: color-mix(in srgb, var(--marker) 55%, var(--rule-strong));
 }
-.tl-step__num {
-  display: grid;
-  place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  border: var(--rule-w) solid var(--ink-3);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--ink-2);
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-.tl-step__btn:hover .tl-step__num {
-  transform: translateY(-1px);
-  border-color: var(--ink);
-}
-.tl-step__name {
-  max-width: calc(100% - 4px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.tl-step.is-done .tl-step__num {
-  background: var(--paper-sunken);
-  color: var(--ink);
-}
-.tl-step.is-current .tl-step__num {
-  border: var(--outline-w) solid var(--ink);
+.progress__seg[data-state='current'] {
   background: var(--marker);
-  color: var(--marker-ink);
-  font-weight: 700;
-  box-shadow: var(--shadow-print-sm);
-}
-.tl-step.is-current .tl-step__name {
-  color: var(--ink);
-  font-weight: 600;
 }
 
-/* ---------- Step panel ---------- */
+/* ---------- Step card ---------- */
 .step {
   display: flex;
   flex-direction: column;
-  flex: 1;
-}
-.step__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 100%;
 }
 .step__body {
   animation: step-in var(--dur-base) var(--ease-out);
 }
+.step__badge {
+  margin-bottom: var(--space-3);
+}
 .step__title {
-  margin: var(--space-3) 0;
+  margin: 0 0 var(--space-3);
   font-size: var(--text-xl);
 }
 .step__text {
@@ -231,7 +223,7 @@
   --c-border: var(--callout-border);
   display: flex;
   gap: var(--space-3);
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
   background: var(--c-bg);
   border: var(--rule-w) solid var(--c-border);
@@ -259,7 +251,7 @@
   flex: none;
   width: 1.75rem;
   height: 1.75rem;
-  border: var(--rule-w) solid var(--ink);
+  border: var(--rule-w) solid var(--rule-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
@@ -271,26 +263,46 @@
   color: var(--tone-good);
 }
 
+/* Back / Next: right after the text — the one primary action sits where reading ends. */
 .step__nav {
+  display: grid;
+  gap: var(--space-2);
+}
+.step__buttons {
   display: flex;
   gap: var(--space-3);
-  margin-top: auto;
-  padding-top: var(--space-6);
 }
-/* Two classes: must beat the global .btn regardless of stylesheet order. */
 .btn.step__next {
   flex: 1;
   justify-content: space-between;
   min-width: 0;
+  min-height: 2.75rem;
+}
+.btn.step__back {
+  min-height: 2.75rem;
+  box-shadow: none;
+}
+.btn.step__back[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
 }
 .step__next span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Two classes: must beat the global .label regardless of stylesheet order. */
+.step__hint {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--ink);
+  background: var(--marker-soft);
+  border: var(--rule-w) solid var(--callout-border);
+  border-radius: var(--radius-sm);
+  animation: nudge 1.6s var(--ease-in-out) 3;
+}
 .label.step__keys {
-  margin: var(--space-3) 0 0;
+  margin: 0;
   text-align: center;
   text-transform: none;
   letter-spacing: 0.02em;
@@ -314,3 +326,16 @@ kbd {
   text-align: center;
 }
 
+/* Phones: Back / Next pinned to the bottom of the screen (thumb reach). */
+@media (max-width: 759.98px) {
+  .step__nav {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-header);
+    margin: 0 calc(-1 * var(--space-4));
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+    border-top: var(--hairline) solid var(--rule-strong);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+}
