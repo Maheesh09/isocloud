@@ -1,0 +1,147 @@
+---
+/** Course navigation: modules with their lessons. The current module is open. */
+import { MODULES } from '../../lessons/modules.ts';
+import { lessonsIn } from '../../lessons/index.ts';
+import { stepPath } from '../../engine/player.ts';
+
+interface Props {
+  currentModule?: string;
+  currentSlug?: string;
+}
+const { currentModule, currentSlug } = Astro.props;
+
+const modules = MODULES.map((m) => ({ ...m, lessons: lessonsIn(m.id) }));
+---
+
+<div class="course-head">
+  <span class="course-head__title">Course</span>
+  <span class="label">{MODULES.length} modules</span>
+</div>
+<ul class="modules">
+  {
+    modules.map((m) => (
+      <li>
+        <details class="module" open={m.id === currentModule}>
+          <summary class="module__row">
+            <span class="module__chev" aria-hidden="true">›</span>
+            <span class="module__swatch" style={`--sw: var(--cat-${m.color}-left)`} aria-hidden="true" />
+            <span class="module__name">
+              {m.number}. {m.title}
+            </span>
+            <span class="module__count">{m.lessons.length > 0 ? m.lessons.length : 'soon'}</span>
+          </summary>
+          {m.lessons.length > 0 ? (
+            <ol class="lessons">
+              {m.lessons.map((l) => (
+                <li>
+                  <a
+                    href={stepPath(l, 0)}
+                    class="lesson-link"
+                    aria-current={m.id === currentModule && l.slug === currentSlug ? 'page' : undefined}
+                  >
+                    {l.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="lessons-empty">Lessons coming soon.</p>
+          )}
+        </details>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .course-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 var(--space-2) var(--space-3);
+  }
+  .course-head__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-md);
+  }
+  .modules,
+  .lessons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .modules {
+    display: grid;
+    gap: 2px;
+  }
+  .module__row {
+    display: grid;
+    grid-template-columns: 0.75rem 0.9rem 1fr auto;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+  }
+  .module__row::-webkit-details-marker {
+    display: none;
+  }
+  .module__row:hover {
+    background: var(--paper-sunken);
+  }
+  .module__chev {
+    color: var(--ink-3);
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .module[open] .module__chev {
+    transform: rotate(90deg);
+  }
+  .module__swatch {
+    width: 0.9rem;
+    height: 0.7rem;
+    border-radius: 3px;
+    background: var(--sw);
+    box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.12);
+  }
+  .module__count {
+    font-size: var(--text-2xs);
+    color: var(--ink-3);
+  }
+  .lessons {
+    display: grid;
+    gap: 2px;
+    margin: var(--space-1) 0 var(--space-2) 1.1rem;
+    padding-left: var(--space-3);
+    border-left: var(--rule-w) solid var(--rule-strong);
+  }
+  .lesson-link {
+    display: block;
+    padding: 0.35rem var(--space-3);
+    border: var(--outline-w) solid transparent;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .lesson-link:hover {
+    color: var(--ink);
+    background: var(--paper-sunken);
+  }
+  .lesson-link[aria-current='page'] {
+    color: var(--marker-ink);
+    font-weight: 700;
+    background: var(--marker);
+    border-color: var(--ink);
+    box-shadow: var(--shadow-print-sm);
+  }
+  .lessons-empty {
+    margin: var(--space-1) 0 var(--space-2) 2.4rem;
+    font-size: var(--text-xs);
+    color: var(--ink-3);
+  }
+</style>

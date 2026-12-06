@@ -1,12 +1,14 @@
 ---
 /**
- * Lesson layout shell: top bar, then course nav | lesson card | step panel.
- * Pure layout — every region is a named slot filled by the page.
+ * Lesson page shell: top bar, then course nav | lesson card | step panel.
+ * The default slot must render `.lesson-main` and `.step-panel` (StepPlayer does);
+ * they are placed by grid area. Astro islands use display: contents, so they sit in the grid.
  *
- * ≥1180px  three columns of cards.
+ * ≥1180px  three columns.
  * <1180px  nav becomes a drawer (native popover, no JS); lesson + panel side by side.
  * <760px   one column: lesson (scene) on top, step panel below.
  */
+import '../styles/lesson.css';
 import BaseLayout from './BaseLayout.astro';
 import Brand from '../components/ui/Brand.astro';
 
@@ -41,31 +43,7 @@ const { title, description } = Astro.props;
       <div class="nav__footer card"><slot name="nav-footer" /></div>
     </nav>
 
-    <main id="main" class="main card">
-      <div class="main__header"><slot name="header" /></div>
-
-      <section class="stage" aria-label="Scene">
-        <div class="stage__bar">
-          <div class="stage__metrics"><slot name="metrics" /></div>
-          <div class="stage__controls"><slot name="controls" /></div>
-        </div>
-        <div class="stage__canvas">
-          <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
-          <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
-          <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
-          <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
-          <slot name="stage" />
-        </div>
-        <div class="stage__legend"><slot name="legend" /></div>
-      </section>
-
-      <div class="main__timeline"><slot name="timeline" /></div>
-    </main>
-
-    <aside class="panel" aria-label="Step">
-      <div class="panel__step card"><slot name="panel" /></div>
-      <div class="panel__extra card"><slot name="panel-extra" /></div>
-    </aside>
+    <slot />
   </div>
 
   <footer class="footer">
@@ -119,6 +97,7 @@ const { title, description } = Astro.props;
     color: var(--ink);
     background: transparent;
     border: 0;
+    animation: rise var(--dur-slow) var(--ease-out) both;
   }
   .nav__close {
     display: none;
@@ -136,142 +115,11 @@ const { title, description } = Astro.props;
     display: none;
   }
 
-  /* ---------- Main lesson card ---------- */
-  .main {
-    grid-area: main;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    min-width: 0;
-    padding: var(--space-5);
-  }
-
-  /* ---------- Stage: sunken rounded well with an isometric grid ---------- */
-  .stage {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    background: var(--paper-sunken);
-    border: var(--rule-w) solid var(--rule-strong);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    isolation: isolate;
-  }
-  /* 2:1 isometric diamond grid, matches TILE_W:TILE_H = 2:1 in the engine.
-     Drawn as a mask so the line colour comes from a token (themeable). */
-  .stage::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--grid-line);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M0 16 32 0 64 16 32 32Z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
-      center / 64px 32px repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M0 16 32 0 64 16 32 32Z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
-      center / 64px 32px repeat;
-  }
-  .stage::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(ellipse at center, transparent 50%, var(--paper-sunken) 100%);
-    pointer-events: none;
-  }
-  .stage__bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-3) 0;
-  }
-  .stage__metrics {
-    flex: 1 1 20rem;
-    min-width: 0;
-  }
-  .stage__controls {
-    display: flex;
-    gap: var(--space-2);
-  }
-  .stage__canvas {
-    position: relative;
-    display: grid;
-    place-items: center;
-    height: clamp(18rem, 48vh, 34rem);
-    padding: var(--space-4);
-  }
-  .stage__legend {
-    padding: var(--space-2) var(--space-4) var(--space-3);
-  }
-  .stage__legend:empty {
-    display: none;
-  }
-  /* drafting registration marks */
-  .stage__corner {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    border-color: var(--ink-3);
-    border-style: solid;
-    border-width: 0;
-    opacity: 0.6;
-    pointer-events: none;
-  }
-  .stage__corner--tl { top: 8px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
-  .stage__corner--tr { top: 8px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
-  .stage__corner--bl { bottom: 8px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-  .stage__corner--br { bottom: 8px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-
-  .main__timeline {
-    padding: var(--space-4);
-    border: var(--rule-w) solid var(--rule-strong);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-  }
-
-  /* ---------- Step panel ---------- */
-  .panel {
-    grid-area: panel;
-    position: sticky;
-    top: var(--sticky-top);
-    display: flex;
-    flex-direction: column;
-    gap: var(--gutter);
-  }
-  .panel__step {
-    display: flex;
-    flex-direction: column;
-    min-height: min(34rem, calc(100dvh - var(--sticky-top) - 12rem));
-    padding: var(--space-5);
-  }
-  .panel__extra {
-    padding: var(--space-4) var(--space-5);
-  }
-  .panel__extra:empty {
-    display: none;
-  }
-
   /* ---------- Footer ---------- */
   .footer {
     padding: 0 var(--space-5) var(--space-4);
     font-size: var(--text-xs);
     color: var(--ink-3);
-  }
-
-  /* ---------- Load-in: staggered reveal (reduced motion: see global.css) ---------- */
-  .nav,
-  .main,
-  .panel {
-    animation: rise var(--dur-slow) var(--ease-out) both;
-  }
-  .main { animation-delay: 60ms; }
-  .panel { animation-delay: 120ms; }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
   }
 
   /* ---------- < 1180px: nav becomes a drawer ---------- */
@@ -323,19 +171,6 @@ const { title, description } = Astro.props;
       --gutter: var(--space-3);
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: 'main' 'panel';
-    }
-    .main {
-      padding: var(--space-4);
-    }
-    .stage__canvas {
-      height: clamp(15rem, 70vw, 22rem);
-      padding: var(--space-2);
-    }
-    .panel {
-      position: static;
-    }
-    .panel__step {
-      min-height: 0;
     }
   }
 </style>

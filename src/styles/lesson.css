@@ -1,0 +1,138 @@
+/*
+ * Lesson page regions rendered by StepPlayer (React), so these are global classes.
+ * Grid placement lives in LessonLayout (areas: nav | main | panel).
+ */
+
+/* ---------- Lesson card (centre) ---------- */
+.lesson-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  animation: rise var(--dur-slow) var(--ease-out) 60ms both;
+}
+
+/* ---------- Stage: sunken rounded well with an isometric grid ---------- */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper-sunken);
+  border: var(--rule-w) solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* 2:1 isometric diamond grid (TILE_W:TILE_H = 2:1). Mask so the colour is a token. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--grid-line);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M0 16 32 0 64 16 32 32Z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
+    center / 64px 32px repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32'%3E%3Cpath d='M0 16 32 0 64 16 32 32Z' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E")
+    center / 64px 32px repeat;
+}
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, transparent 50%, var(--paper-sunken) 100%);
+  pointer-events: none;
+}
+.stage__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) 0;
+}
+.stage__metrics {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.stage__canvas {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  height: clamp(18rem, 48vh, 34rem);
+  padding: var(--space-4);
+}
+.stage__legend {
+  padding: var(--space-2) var(--space-4) var(--space-3);
+}
+.stage__legend:empty {
+  display: none;
+}
+.stage__corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--ink-3);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.stage__corner--tl { top: 8px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.stage__corner--tr { top: 8px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.stage__corner--bl { bottom: 8px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.stage__corner--br { bottom: 8px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.lesson-timeline {
+  padding: var(--space-4);
+  border: var(--rule-w) solid var(--rule-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+/* ---------- Step panel (right) ---------- */
+.step-panel {
+  grid-area: panel;
+  position: sticky;
+  top: var(--sticky-top);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter);
+  animation: rise var(--dur-slow) var(--ease-out) 120ms both;
+}
+.step-panel__card {
+  display: flex;
+  flex-direction: column;
+  min-height: min(34rem, calc(100dvh - var(--sticky-top) - 12rem));
+  padding: var(--space-5);
+}
+.step-panel__extra {
+  padding: var(--space-4) var(--space-5);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---------- < 760px: single column ---------- */
+@media (max-width: 759.98px) {
+  .lesson-main {
+    padding: var(--space-4);
+  }
+  .stage__canvas {
+    height: clamp(15rem, 70vw, 22rem);
+    padding: var(--space-2);
+  }
+  .step-panel {
+    position: static;
+  }
+  .step-panel__card {
+    min-height: 0;
+  }
+}

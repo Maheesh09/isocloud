@@ -1,0 +1,256 @@
+/* Lesson UI components (React). Global classes, tokens only. */
+
+/* ---------- Metric cards ---------- */
+.metrics {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.metric {
+  --accent: var(--rule-strong);
+  display: grid;
+  gap: 2px;
+  min-width: 7.5rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: var(--rule-w) solid var(--rule-strong);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+.metric strong {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.metric[data-tone='bad'] { --accent: var(--tone-bad); }
+.metric[data-tone='bad'] strong { color: var(--tone-bad); }
+.metric[data-tone='good'] { --accent: var(--tone-good); }
+.metric[data-tone='good'] strong { color: var(--tone-good); }
+.metric[data-tone='warn'] { --accent: var(--tone-warn); }
+.metric[data-tone='warn'] strong { color: var(--tone-warn); }
+
+/* ---------- Controls ---------- */
+.controls {
+  display: flex;
+  gap: var(--space-2);
+}
+.controls .btn {
+  min-width: 6.25rem;
+}
+
+/* ---------- Legend ---------- */
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-2);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.legend__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--dot);
+  border: 1.5px solid var(--block-stroke);
+}
+
+/* ---------- Step timeline ---------- */
+.timeline-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.timeline {
+  list-style: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(4.25rem, 1fr);
+  margin: 0;
+  padding: 2px 2px var(--space-1);
+  overflow-x: auto;
+}
+.tl-step {
+  position: relative;
+}
+.tl-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(0.95rem + 2px);
+  left: calc(50% + 1.05rem);
+  right: calc(-50% + 1.05rem);
+  height: var(--rule-w);
+  background: var(--rule-strong);
+}
+.tl-step.is-done:not(:last-child)::after {
+  background: var(--ink-3);
+}
+.tl-step__btn {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tl-step__num {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  border: var(--rule-w) solid var(--ink-3);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink-2);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.tl-step__btn:hover .tl-step__num {
+  transform: translateY(-1px);
+  border-color: var(--ink);
+}
+.tl-step__name {
+  max-width: calc(100% - 4px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.tl-step.is-done .tl-step__num {
+  background: var(--paper-sunken);
+  color: var(--ink);
+}
+.tl-step.is-current .tl-step__num {
+  border: var(--outline-w) solid var(--ink);
+  background: var(--marker);
+  color: var(--marker-ink);
+  font-weight: 700;
+  box-shadow: var(--shadow-print-sm);
+}
+.tl-step.is-current .tl-step__name {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---------- Step panel ---------- */
+.step {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.step__title {
+  margin: var(--space-3) 0;
+  font-size: var(--text-xl);
+}
+.step__text {
+  color: var(--ink-2);
+}
+.step__badge[data-badge='setup'] { --chip-bg: var(--chip-yellow); }
+.step__badge[data-badge='problem'],
+.step__badge[data-badge='break'] { --chip-bg: var(--cat-security-top); }
+.step__badge[data-badge='build'] { --chip-bg: var(--cat-networking-top); }
+.step__badge[data-badge='fix'] { --chip-bg: var(--cat-storage-top); }
+.step__badge[data-badge='recap'] { --chip-bg: var(--cat-database-top); }
+
+.callout {
+  --c-bg: var(--marker-soft);
+  --c-border: color-mix(in srgb, var(--marker) 70%, var(--ink) 10%);
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--c-bg);
+  border: var(--rule-w) solid var(--c-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+.callout[data-type='watch-out'] {
+  --c-bg: var(--tone-bad-bg);
+  --c-border: color-mix(in srgb, var(--tone-bad) 40%, transparent);
+}
+.callout[data-type='try-it'] {
+  --c-bg: var(--tone-good-bg);
+  --c-border: color-mix(in srgb, var(--tone-good) 40%, transparent);
+}
+.callout .label {
+  margin-bottom: 2px;
+  color: var(--ink-2);
+}
+.callout p {
+  margin: 0;
+}
+.callout__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: var(--rule-w) solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: var(--text-xs);
+}
+
+.step__nav {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+.step__next {
+  flex: 1;
+  justify-content: space-between;
+  min-width: 0;
+}
+.step__next span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step__keys {
+  margin: var(--space-3) 0 0;
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  margin: 0 1px;
+  padding: 0 0.3em;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .callout {
+    --c-border: color-mix(in srgb, var(--marker) 40%, transparent);
+  }
+}

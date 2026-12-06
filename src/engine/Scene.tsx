@@ -9,7 +9,7 @@ import { MAX_DOTS, cycleSeconds } from './flow.ts';
 import { bounds, footprint, project } from './iso.ts';
 import { KIND_META } from './kinds.ts';
 import { pillBox, pillCorners, type PillBox } from './labels.ts';
-import { withElevation } from './layout.ts';
+import { visibleTree, withElevation } from './layout.ts';
 import { edgeNodeIds, resolvePath } from './paths.ts';
 import { blockPrism, platePrism, prismPoints, PLATE_T } from './shapes.ts';
 import type { Flow, NodeState, SceneEdge, SceneNode } from './types.ts';
@@ -56,10 +56,15 @@ export function Scene({
   const domId = (id: string) => `iso${uid}-${id.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
   const stateOf = (id: string): NodeState => states[id] ?? 'normal';
 
-  const placed = withElevation(nodes);
+  const known = new Set(nodes.map((n) => n.id));
+  const isShown = (id: string) => known.has(id) && stateOf(id) !== 'hidden';
+  // Hidden nodes are removed; their children rest on the nearest shown ancestor.
+  const placed = withElevation(visibleTree(nodes, isShown));
   const byId = new Map(placed.map((n) => [n.id, n] as const));
-  const visible = sortByDepth(placed).filter((n) => stateOf(n.id) !== 'hidden');
-  const isShown = (id: string) => byId.has(id) && stateOf(id) !== 'hidden';
+  const visible = sortByDepth(placed);
+  // An edge is drawn when both ends are shown; hidden `via` nodes are skipped.
+  const shownEdge = (e: SceneEdge): SceneEdge | null =>
+    isShown(e.from) && isShown(e.to) ? { ...e, via: e.via?.filter(isShown) } : null;
 
   const items = visible.map((node) => {
     const [gx, gy, z = 0] = node.pos;
@@ -95,8 +100,9 @@ export function Scene({
   // Edges: drawn when both ends are shown. Active = used by a flow this step.
   const activeEdges = new Set(flows.map((f) => f.edge));
   const edgeDraws: EdgeDraw[] = [];
-  for (const edge of edges) {
-    if (!isShown(edge.from) || !isShown(edge.to)) continue;
+  for (const e of edges) {
+    const edge = shownEdge(e);
+    if (!edge) continue;
     const path = resolvePath(edge, byId);
     if (path) edgeDraws.push({ id: edge.id, path, active: activeEdges.has(edge.id) });
   }
@@ -105,9 +111,11 @@ export function Scene({
   const edgeById = new Map(edges.map((e) => [e.id, e] as const));
   const dots: DotSpec[] = [];
   flows.forEach((flow, fi) => {
-    const edge = edgeById.get(flow.edge);
-    if (!edge || !edgeNodeIds(edge).every(isShown)) return;
-    const path = resolvePath(edge, byId, { reverse: flow.kind === 'response', stopAt: flow.stopAt });
+    const raw = edgeById.get(flow.edge);
+    const edge = raw ? shownEdge(raw) : null;
+    if (!edge) return;
+    const stopAt = flow.stopAt !== undefined && edgeNodeIds(edge).includes(flow.stopAt) ? flow.stopAt : undefined;
+    const path = resolvePath(edge, byId, { reverse: flow.kind === 'response', stopAt });
     if (!path || path.length === 0) return;
     const cycle = cycleSeconds(path.length);
     const count = Math.max(1, flow.count ?? 1);
@@ -138,8 +146,8 @@ export function Scene({
     <svg
       className="iso-scene"
       viewBox={vb.join(' ')}
-      width={Math.round(vb[2]! * MAX_SCALE)}
-      height={Math.round(vb[3]! * MAX_SCALE)}
+      // Fills its box (meet keeps the aspect), but never zooms past MAX_SCALE.
+      style={{ maxWidth: Math.round(vb[2]! * MAX_SCALE), maxHeight: Math.round(vb[3]! * MAX_SCALE) }}
       role="img"
       aria-label={label}
     >

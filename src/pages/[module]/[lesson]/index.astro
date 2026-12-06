@@ -1,0 +1,14 @@
+---
+/** /<module>/<lesson> → step 1. */
+import type { GetStaticPaths } from 'astro';
+import { LESSONS } from '../../../lessons/index.ts';
+import { stepPath } from '../../../engine/player.ts';
+
+export const getStaticPaths = (() =>
+  LESSONS.map((lesson) => ({
+    params: { module: lesson.module, lesson: lesson.slug },
+    props: { to: stepPath(lesson, 0) },
+  }))) satisfies GetStaticPaths;
+
+return Astro.redirect(Astro.props.to);
+---

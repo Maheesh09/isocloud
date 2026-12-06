@@ -1,0 +1,40 @@
+---
+/**
+ * One prerendered page per lesson step: /<module>/<lesson>/<N> (N is 1-based).
+ * The StepPlayer island then moves between steps in place (pushState) without reloading.
+ */
+import type { GetStaticPaths } from 'astro';
+import LessonLayout from '../../../layouts/LessonLayout.astro';
+import CourseNav from '../../../components/ui/CourseNav.astro';
+import LessonHeader from '../../../components/ui/LessonHeader.astro';
+import Outcomes from '../../../components/ui/Outcomes.astro';
+import { StepPlayer } from '../../../engine/StepPlayer.tsx';
+import { LESSONS, lessonsIn } from '../../../lessons/index.ts';
+import type { Lesson } from '../../../engine/types.ts';
+
+export const getStaticPaths = (() =>
+  LESSONS.flatMap((lesson) =>
+    lesson.steps.map((_, i) => ({
+      params: { module: lesson.module, lesson: lesson.slug, step: String(i + 1) },
+      props: { lesson, index: i },
+    })),
+  )) satisfies GetStaticPaths;
+
+interface Props {
+  lesson: Lesson;
+  index: number;
+}
+const { lesson, index } = Astro.props;
+const step = lesson.steps[index]!;
+const siblings = lessonsIn(lesson.module);
+const position = siblings.findIndex((l) => l.slug === lesson.slug) + 1;
+---
+
+<LessonLayout title={`${step.title} · ${lesson.title}`} description={lesson.summary}>
+  <CourseNav slot="nav" currentModule={lesson.module} currentSlug={lesson.slug} />
+
+  <StepPlayer client:load lesson={lesson} initialStep={index}>
+    <LessonHeader lesson={lesson} position={position} total={siblings.length} />
+    <Outcomes slot="extra" outcomes={lesson.outcomes} />
+  </StepPlayer>
+</LessonLayout>

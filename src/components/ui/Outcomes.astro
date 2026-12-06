@@ -1,0 +1,44 @@
+---
+/** "You'll learn" checklist. Ticking off comes with progress tracking (P1). */
+interface Props {
+  outcomes: string[];
+}
+const { outcomes } = Astro.props;
+---
+
+<p class="label label--ink">You'll learn</p>
+<ul class="outcomes">
+  {
+    outcomes.map((o) => (
+      <li>
+        <span class="check" aria-hidden="true" />
+        {o}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .outcomes {
+    list-style: none;
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+  .outcomes li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .check {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border: var(--rule-w) solid var(--ink-3);
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+  }
+</style>

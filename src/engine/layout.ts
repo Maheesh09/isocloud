@@ -39,6 +39,26 @@ export function resolveElevation(nodes: readonly SceneNode[]): Map<string, numbe
   return out;
 }
 
+/**
+ * Only the shown nodes, with each `parent` re-pointed to the nearest shown ancestor
+ * (or removed). A block whose subnet is hidden then rests on the VPC, or on the ground.
+ */
+export function visibleTree(nodes: readonly SceneNode[], isShown: (id: string) => boolean): SceneNode[] {
+  const byId = new Map(nodes.map((n) => [n.id, n] as const));
+  return nodes
+    .filter((n) => isShown(n.id))
+    .map((n) => {
+      const seen = new Set([n.id]);
+      let p = n.parent;
+      while (p !== undefined && !seen.has(p) && !isShown(p)) {
+        seen.add(p);
+        p = byId.get(p)?.parent;
+      }
+      const parent = p !== undefined && !seen.has(p) && byId.has(p) ? p : undefined;
+      return parent === n.parent ? n : { ...n, parent };
+    });
+}
+
 /** Copies of the nodes with z filled in by the elevation rule. */
 export function withElevation(nodes: readonly SceneNode[]): SceneNode[] {
   const z = resolveElevation(nodes);

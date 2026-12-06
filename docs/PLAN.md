@@ -203,6 +203,17 @@ export interface Lesson {
 ```
 Rule: schema changes need a reason ("lesson X can't express Y") and must keep old lessons valid.
 
+**How the player reads a lesson** (`src/engine/player.ts`, no schema change):
+- `show`: a node listed in some step's `show` is hidden before that step and visible after it.
+  Nodes never listed are visible from step 1. A hidden node's children rest on the nearest
+  visible ancestor (`visibleTree`), and edges skip hidden `via` nodes.
+- `nodes`: state overrides for that step only (win over `show`).
+- `metrics`: a step without `metrics` keeps showing the most recent earlier step's.
+- Timeline and "Next:" labels come from the step `id` ("route-table" → "Route table",
+  known acronyms upper-cased), so keep ids short.
+- `validateLesson()` (`src/engine/validate.ts`) checks references; `src/lessons/lessons.test.ts`
+  runs it on every lesson — add new lessons to that list.
+
 ---
 
 ## 7. Architecture
@@ -219,7 +230,12 @@ lesson.ts (data) ──► StepPlayer (state: current step, playing, URL sync)
 - **Routing**: `src/pages/[module]/[lesson]/[step].astro` with `getStaticPaths()` built from
   all lessons → every step is a prerendered page (SEO + shareable). The scene is a React
   island (`client:load`) that receives the lesson + starting step.
-- **Lesson registry**: `src/lessons/index.ts` exports all lessons (import.meta.glob).
+- **Lesson registry**: `src/lessons/index.ts` exports all lessons (import.meta.glob);
+  module order/colours in `src/lessons/modules.ts`.
+- **One island per lesson page**: `StepPlayer` renders the lesson card and the step panel
+  (Astro islands are `display: contents`, so both sit in the layout grid). The lesson header
+  and "You'll learn" card are static Astro passed in as slots. Step changes use
+  `history.pushState` (no reload); Back/Next/timeline are real links, so they work without JS.
 - **Progress**: `localStorage['isocloud:progress']` = `{ [lessonKey]: completedSteps[] }`.
 - **Engine purity**: `iso.ts`, `depth.ts`, `paths.ts` are pure functions → easy to unit test.
 
