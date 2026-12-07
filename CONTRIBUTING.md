@@ -116,6 +116,12 @@ The "break it" step is what makes IsoCloud different. Break something real (a wr
 missing permission, a stopped server), show the effect, then fix it and explain why the fix
 works.
 
+`npm test` checks the shape for you with the teaching-quality bar in
+[`src/lessons/quality.ts`](src/lessons/quality.ts): 8 to 10 steps, a `setup` first step and a
+`recap` last step, at least one `fix` step, at most 90 words per step, 3 to 5 outcomes, at least
+2 callouts and at least 3 AWS docs sources. The header comment must also say when the facts were
+checked (`Verified against <AWS guide> on YYYY-MM-DD`).
+
 ### 4. Write for beginners
 
 - Plain English and short sentences. Explain every term the first time you use it.
