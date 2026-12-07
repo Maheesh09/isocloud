@@ -93,8 +93,6 @@ docs.aws.amazon.com pages, uses no em or en dashes, and is in the test list.
 Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm packages and for the
 pinned GitHub Actions.
 
-=======
->>>>>>> 5ea67bfb8abe96a3eca165a4a64a08e00545606b
 ## How it's built
 
 Astro (static) + React islands + TypeScript, SVG only (our own isometric projection), and
