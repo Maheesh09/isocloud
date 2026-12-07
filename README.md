@@ -51,20 +51,6 @@ npm run build     # static site in ./dist
 npm run preview   # serve the build
 ```
 
-## Deploy
-
-The site is fully static (`dist/`). Either host works with no extra setup:
-
-- **Vercel:** import the GitHub repo. `vercel.json` sets the build, output and headers.
-- **Cloudflare Pages:** connect the repo, with build command `npm run build` and output directory
-  `dist`. `public/_headers` sets the headers and `.node-version` picks Node 24.
-
-If you deploy to a different address, change `site` in `astro.config.mjs` (it feeds the canonical
-links, the link preview image and `/sitemap.xml`) and the `Sitemap:` line in `public/robots.txt`.
-
-GitHub Actions (`.github/workflows/ci.yml`) runs the tests and the build on every push and pull
-request.
-
 ## How it's built
 
 Astro (static) + React islands + TypeScript, SVG only (our own isometric projection), and
