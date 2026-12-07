@@ -30,7 +30,9 @@ Read `docs/PLAN.md` (sections 2, 4, 5 and 6) once before starting.
 
 ### 1. Safety checks (stop early if any fails)
 1. `git checkout main && git pull`.
-2. Count open pull requests with the `auto-lesson` label (`gh pr list --label auto-lesson --state open`).
+2. Count open pull requests with the `auto-lesson` label. Use GitHub's **REST API** (`gh api`);
+   GraphQL commands such as `gh pr list` and `gh pr create` are not available in scheduled runs:
+   `gh api "repos/Maheesh09/isocloud/issues?state=open&labels=auto-lesson&per_page=100" --jq '[.[] | select(.pull_request)] | length'`.
    **If there are 2 or more, stop**: the owner hasn't reviewed the last ones yet. Write nothing.
 3. Check `docs/LESSON_QUEUE.md` has at least one unchecked item under **Ready**. If not, stop and
    say the queue is empty.
@@ -38,7 +40,8 @@ Read `docs/PLAN.md` (sections 2, 4, 5 and 6) once before starting.
 ### 2. Pick the topic
 Take the **first unchecked** item under **Ready**. Skip it (and take the next) if:
 - a lesson with that `module/slug` already exists in `src/lessons/`, or
-- an open pull request already uses the branch `lesson/<module>-<slug>`.
+- an open pull request already uses the branch `lesson/<module>-<slug>`
+  (`gh api "repos/Maheesh09/isocloud/pulls?state=open&head=Maheesh09:lesson/<module>-<slug>" --jq length`).
 
 Set `order` to one more than the highest `order` in that module (1 for an empty module).
 
@@ -122,8 +125,13 @@ the pull request as a **draft**, with the failure explained at the top.
 
   Co-Authored-By: Claude <noreply@anthropic.com>
   ```
-- Push the branch and open a pull request into `main` with the label `auto-lesson`
-  (create the label if it doesn't exist). Title: `New lesson: <lesson title>`.
+- Push the branch (`git -c push.negotiate=true push -u origin lesson/<module>-<slug>`), then open
+  the pull request with the **REST API** (not `gh pr create`):
+  `gh api repos/Maheesh09/isocloud/pulls -f title='New lesson: <lesson title>' -f head='lesson/<module>-<slug>' -f base='main' -f body=@<body file>`
+  (add `-F draft=true` for a draft). Then add the label:
+  `gh api repos/Maheesh09/isocloud/issues/<number>/labels -f "labels[]=auto-lesson"`.
+  If the label doesn't exist yet, create it first with
+  `gh api repos/Maheesh09/isocloud/labels -f name=auto-lesson -f color=5319e7`.
 - Pull request body:
   - one paragraph: what the lesson teaches and its story (setup, what breaks, the fix)
   - **Preview**: the Vercel preview link appears on the PR once it builds; tell the reviewer
