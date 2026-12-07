@@ -55,6 +55,7 @@ npm run check:site     # after a build: links, page tags and sitemap in ./dist
 npm run check:sources  # every AWS docs page the lessons cite still exists (needs internet)
 ```
 
+<<<<<<< HEAD
 ## Deploy
 
 The site is fully static (`dist/`). Either host works with no extra setup:
@@ -84,6 +85,8 @@ docs.aws.amazon.com pages, uses no em or en dashes, and is in the test list.
 Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm packages and for the
 pinned GitHub Actions.
 
+=======
+>>>>>>> 5ea67bfb8abe96a3eca165a4a64a08e00545606b
 ## How it's built
 
 Astro (static) + React islands + TypeScript, SVG only (our own isometric projection), and
