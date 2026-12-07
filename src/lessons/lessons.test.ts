@@ -4,6 +4,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import { validateLesson } from '../engine/validate.ts';
 import { MODULES } from './modules.ts';
 import requestToEc2 from './networking/01-request-to-ec2/lesson.ts';
@@ -42,6 +43,32 @@ const lessons = [
   lambdaBasics, sqsQueues, snsFanout, eventbridgeRules,
   metricsAlarms, cloudwatchLogs];
 
+/** Every string in a value, with its path (e.g. `steps[3].text`), for content checks. */
+function strings(value: unknown, path = ''): Array<[string, string]> {
+  if (typeof value === 'string') return [[path, value]];
+  if (Array.isArray(value)) return value.flatMap((v, i) => strings(v, `${path}[${i}]`));
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([k, v]) => strings(v, path ? `${path}.${k}` : k));
+  }
+  return [];
+}
+
+describe('lesson list', () => {
+  it('includes every lesson folder', () => {
+    const root = new URL('./', import.meta.url);
+    const onDisk = readdirSync(root, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .flatMap((m) =>
+        readdirSync(new URL(`${m.name}/`, root), { withFileTypes: true })
+          .filter((d) => d.isDirectory())
+          .map((d) => `${m.name}/${d.name.replace(/^\d+-/, '')}`),
+      )
+      .sort();
+    const listed = lessons.map((l) => `${l.module}/${l.slug}`).sort();
+    assert.deepEqual(listed, onDisk, 'add the new lesson to the list in lessons.test.ts');
+  });
+});
+
 describe('lessons', () => {
   for (const lesson of lessons) {
     it(`${lesson.module}/${lesson.slug} is valid`, () => {
@@ -58,6 +85,13 @@ describe('lessons', () => {
       }
       const urls = lesson.sources.map((s) => s.url);
       assert.equal(new Set(urls).size, urls.length, 'duplicate source URL');
+    });
+    it(`${lesson.module}/${lesson.slug} has no em or en dashes (house style)`, () => {
+      // Source titles are AWS's own page titles, so they are left as they are.
+      const { sources: _sources, ...text } = lesson;
+      for (const [path, str] of strings(text)) {
+        assert.doesNotMatch(str, /[–—]/,`dash in ${path}: "${str}"`);
+      }
     });
   }
 });

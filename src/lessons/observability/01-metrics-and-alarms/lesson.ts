@@ -90,7 +90,7 @@ const lesson: Lesson = {
       flows: [{ edge: 'send', kind: 'event', count: 3 }],
     },
     {
-      // AlarmThatSendsEmail (watches a single metric), alarm-evaluation (period, evaluation periods, datapoints to alarm; OK / ALARM / INSUFFICIENT_DATA)
+      // CloudWatch_Alarms (watches a single metric), alarm-evaluation (period, evaluation periods, datapoints to alarm; OK / ALARM / INSUFFICIENT_DATA)
       id: 'alarm',
       title: 'An alarm watches the metric',
       badge: 'build',
@@ -110,7 +110,7 @@ const lesson: Lesson = {
       ],
     },
     {
-      // AlarmThatSendsEmail (actions: SNS; invokes actions only when the state changes)
+      // CloudWatch_Alarms (actions: SNS; invokes actions only when the state changes)
       id: 'notify',
       title: 'Tell someone',
       badge: 'build',
@@ -133,7 +133,7 @@ const lesson: Lesson = {
       ],
     },
     {
-      // AlarmThatSendsEmail (EC2 and Auto Scaling actions; Auto Scaling actions repeat once per minute), UsingAlarmActions (stop, terminate, reboot, recover; recover only with StatusCheckFailed_System), status checks (every minute)
+      // CloudWatch_Alarms (EC2 and Auto Scaling actions; Auto Scaling actions repeat once per minute), UsingAlarmActions (stop, terminate, reboot, recover; recover only with StatusCheckFailed_System), status checks (every minute)
       id: 'actions',
       title: 'Alarms can act, too',
       badge: 'build',
@@ -144,7 +144,7 @@ const lesson: Lesson = {
       nodes: { alarm: 'highlight' },
     },
     {
-      // alarms-and-missing-data (default "missing": all points missing → INSUFFICIENT_DATA), AlarmThatSendsEmail (actions on state change)
+      // alarms-and-missing-data (default "missing": all points missing → INSUFFICIENT_DATA), CloudWatch_Alarms (actions on state change)
       id: 'break-it',
       title: 'Break it: the server goes quiet',
       badge: 'break',
@@ -208,7 +208,7 @@ const lesson: Lesson = {
     { title: 'CloudWatch metrics that are available for your instances', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/viewing_metrics_with_cloudwatch.html' },
     { title: 'Manage detailed monitoring for your EC2 instances', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/manage-detailed-monitoring.html' },
     { title: 'Metrics collected by the CloudWatch agent', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/metrics-collected-by-CloudWatch-agent.html' },
-    { title: 'Using Amazon CloudWatch alarms', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html' },
+    { title: 'Using Amazon CloudWatch alarms', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html' },
     { title: 'Alarm evaluation', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarm-evaluation.html' },
     { title: 'Configuring how CloudWatch alarms treat missing data', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html' },
     { title: 'Create alarms that stop, terminate, reboot, or recover an instance', url: 'https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/UsingAlarmActions.html' },

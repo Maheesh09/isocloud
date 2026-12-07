@@ -130,7 +130,7 @@ const lesson: Lesson = {
       flows: [{ edge: 'write', kind: 'event', count: 3 }],
     },
     {
-      // MonitoringLogData (metric filters turn log data into numerical metrics you can graph or alarm on), AlarmThatSendsEmail (alarm → SNS)
+      // MonitoringLogData (metric filters turn log data into numerical metrics you can graph or alarm on), CloudWatch_Alarms (alarm → SNS)
       id: 'fix-it',
       title: 'Fix it: a metric filter and an alarm',
       badge: 'fix',
@@ -196,7 +196,7 @@ const lesson: Lesson = {
     { title: 'Analyzing log data with CloudWatch Logs Insights', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html' },
     { title: 'Creating metrics from log events using filters', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html' },
     { title: 'Filter pattern syntax for metric filters, subscription filters, filter log events, and Live Tail', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/FilterAndPatternSyntax.html' },
-    { title: 'Using Amazon CloudWatch alarms', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html' },
+    { title: 'Using Amazon CloudWatch alarms', url: 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Alarms.html' },
   ],
 };
 

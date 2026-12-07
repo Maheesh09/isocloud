@@ -47,8 +47,12 @@ Requires Node.js 22.23.4 or newer (`.node-version` pins 24 for hosting).
 npm install
 npm run dev       # http://localhost:4321
 npm test          # unit tests (Node's built-in runner, no extra dependencies)
+npm run check     # type check (astro check)
 npm run build     # static site in ./dist
 npm run preview   # serve the build
+
+npm run check:site     # after a build: links, page tags and sitemap in ./dist
+npm run check:sources  # every AWS docs page the lessons cite still exists (needs internet)
 ```
 
 ## Deploy
@@ -62,8 +66,23 @@ The site is fully static (`dist/`). Either host works with no extra setup:
 If you deploy to a different address, change `site` in `astro.config.mjs` (it feeds the canonical
 links, the link preview image and `/sitemap.xml`) and the `Sitemap:` line in `public/robots.txt`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the tests and the build on every push and pull
-request.
+## Checks
+
+GitHub Actions runs these on every push to `main` and every pull request:
+
+- **CI** (`ci.yml`): type check, unit tests, build plus built-site check, a secret scan of new
+  commits (Gitleaks), and `npm audit`. On pull requests, dependency review also blocks newly
+  added packages with known high-severity vulnerabilities.
+- **CodeQL** (`codeql.yml`): static analysis for security bugs, also weekly.
+- **AWS docs sources** (`sources.yml`): weekly, and on pull requests that change lessons, checks
+  that every cited AWS docs page still exists. AWS answers a missing page with a redirect, so
+  a redirect fails the check: the page moved, and the lesson's facts deserve a fresh look.
+
+The unit tests also enforce the content rules: every lesson is valid, cites only
+docs.aws.amazon.com pages, uses no em or en dashes, and is in the test list.
+
+Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm packages and for the
+pinned GitHub Actions.
 
 ## How it's built
 

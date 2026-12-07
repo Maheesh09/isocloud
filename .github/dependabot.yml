@@ -1,0 +1,30 @@
+version: 2
+updates:
+  # npm packages: one grouped PR a week for minor and patch updates; major updates get their
+  # own PR, since they can need code changes. Security fixes come as soon as they're published
+  # (turn on "Dependabot security updates" in the repository settings).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # GitHub Actions: keeps the pinned commit SHAs in .github/workflows current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: chore
+      include: scope

@@ -80,7 +80,7 @@ const lesson: Lesson = {
       nodes: { primary: 'highlight' },
     },
     {
-      // USER_VPC.WorkingWithRDSInstanceinaVPC (DB subnet group; two AZs; instance uses the AZ of its subnet), Concepts.DBInstance (DNS endpoint)
+      // USER_VPC.WorkingWithRDSInstanceinaVPC (DB subnet group; two AZs; instance uses the AZ of its subnet), Overview.DBInstance (DNS endpoint)
       id: 'connect',
       title: 'Where it lives, how you reach it',
       badge: 'build',
@@ -205,7 +205,7 @@ const lesson: Lesson = {
   // All read and checked on 2026-12-07.
   sources: [
     { title: 'What is Amazon Relational Database Service (Amazon RDS)?', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Welcome.html' },
-    { title: 'Amazon RDS DB instances', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.DBInstance.html' },
+    { title: 'Amazon RDS DB instances', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.DBInstance.html' },
     { title: 'Working with a DB instance in a VPC', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html' },
     { title: 'Introduction to backups', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html' },
     { title: 'Backup retention period', url: 'https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html' },

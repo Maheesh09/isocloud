@@ -10,6 +10,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "node --test \"src/**/*.test.ts\"",
+    "check": "astro check",
+    "check:site": "node scripts/check-site.mjs",
+    "check:sources": "node scripts/check-sources.ts",
     "astro": "astro"
   },
   "dependencies": {
@@ -22,5 +25,10 @@
     "motion": "^15.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.4",
+    "typescript": "^6.0.3"
   }
 }

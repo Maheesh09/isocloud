@@ -130,7 +130,7 @@ const lesson: Lesson = {
       flows: [{ edge: 'read', kind: 'blocked', stopAt: 's3' }],
     },
     {
-      // id_roles_terms-and-concepts (trust policy)
+      // id_roles, "Roles terms and concepts" section (trust policy)
       id: 'trust',
       title: 'Who may use the role: the trust policy',
       badge: 'build',
@@ -218,7 +218,6 @@ const lesson: Lesson = {
   // All read and checked on 2026-12-06.
   sources: [
     { title: 'IAM roles', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html' },
-    { title: 'Roles terms and concepts', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html' },
     { title: 'Use an IAM role to grant permissions to applications running on Amazon EC2 instances', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html' },
     { title: 'Use instance profiles', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html' },
     { title: 'Temporary security credentials in IAM', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html' },
