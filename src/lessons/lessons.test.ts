@@ -23,12 +23,16 @@ import rolesForServices from './iam/03-roles-for-services/lesson.ts';
 import s3Basics from './storage/01-s3-basics/lesson.ts';
 import ebsSnapshots from './storage/02-ebs-volumes-snapshots/lesson.ts';
 import storageClasses from './storage/03-storage-classes-lifecycle/lesson.ts';
+import rdsMultiAz from './databases/01-rds-multi-az/lesson.ts';
+import readReplicas from './databases/02-read-replicas/lesson.ts';
+import dynamodb from './databases/03-dynamodb/lesson.ts';
 
 const lessons = [
   regionsAzs, sharedResponsibility, howYouPay,
   usersGroupsRoles, policyEvaluation, rolesForServices,
   requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling,
-  s3Basics, ebsSnapshots, storageClasses];
+  s3Basics, ebsSnapshots, storageClasses,
+  rdsMultiAz, readReplicas, dynamodb];
 
 describe('lessons', () => {
   for (const lesson of lessons) {
