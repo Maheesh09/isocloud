@@ -29,6 +29,9 @@ import dynamodb from './databases/03-dynamodb/lesson.ts';
 import lambdaBasics from './serverless/01-lambda-basics/lesson.ts';
 import sqsQueues from './serverless/02-sqs-queues/lesson.ts';
 import snsFanout from './serverless/03-sns-fanout/lesson.ts';
+import eventbridgeRules from './serverless/04-eventbridge-rules/lesson.ts';
+import metricsAlarms from './observability/01-metrics-and-alarms/lesson.ts';
+import cloudwatchLogs from './observability/02-cloudwatch-logs/lesson.ts';
 
 const lessons = [
   regionsAzs, sharedResponsibility, howYouPay,
@@ -36,7 +39,8 @@ const lessons = [
   requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling,
   s3Basics, ebsSnapshots, storageClasses,
   rdsMultiAz, readReplicas, dynamodb,
-  lambdaBasics, sqsQueues, snsFanout];
+  lambdaBasics, sqsQueues, snsFanout, eventbridgeRules,
+  metricsAlarms, cloudwatchLogs];
 
 describe('lessons', () => {
   for (const lesson of lessons) {
