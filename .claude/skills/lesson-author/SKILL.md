@@ -127,8 +127,9 @@ the pull request as a **draft**, with the failure explained at the top.
   ```
 - Push the branch (`git -c push.negotiate=true push -u origin lesson/<module>-<slug>`), then open
   the pull request with the **REST API** (not `gh pr create`):
-  `gh api repos/Maheesh09/isocloud/pulls -f title='New lesson: <lesson title>' -f head='lesson/<module>-<slug>' -f base='main' -f body=@<body file>`
-  (add `-F draft=true` for a draft). Then add the label:
+  `gh api repos/Maheesh09/isocloud/pulls -f title='New lesson: <lesson title>' -f head='lesson/<module>-<slug>' -f base='main' -F body=@<body file>`
+  (`-F body=@file` reads the file; `-f` would send the literal text. Add `-F draft=true` for a
+  draft.) Then add the label:
   `gh api repos/Maheesh09/isocloud/issues/<number>/labels -f "labels[]=auto-lesson"`.
   If the label doesn't exist yet, create it first with
   `gh api repos/Maheesh09/isocloud/labels -f name=auto-lesson -f color=5319e7`.
