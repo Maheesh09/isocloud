@@ -4,9 +4,10 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { validateLesson } from '../engine/validate.ts';
 import { MODULES } from './modules.ts';
+import { checkQuality } from './quality.ts';
 import requestToEc2 from './networking/01-request-to-ec2/lesson.ts';
 import privateSubnetsNat from './networking/02-private-subnets-nat/lesson.ts';
 import sgVsNacl from './networking/03-security-groups-vs-nacls/lesson.ts';
@@ -67,12 +68,38 @@ describe('lesson list', () => {
     const listed = lessons.map((l) => `${l.module}/${l.slug}`).sort();
     assert.deepEqual(listed, onDisk, 'add the new lesson to the list in lessons.test.ts');
   });
+
+  it('gives every lesson in a module its own order number', () => {
+    const seen = new Map<string, string>();
+    for (const l of lessons) {
+      const key = `${l.module}#${l.order}`;
+      assert.ok(!seen.has(key), `${l.module}/${l.slug} and ${seen.get(key)} share order ${l.order}`);
+      seen.set(key, `${l.module}/${l.slug}`);
+    }
+  });
+
+  it('records in every lesson file when its facts were checked against AWS docs', () => {
+    const root = new URL('./', import.meta.url);
+    for (const m of readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory())) {
+      for (const d of readdirSync(new URL(`${m.name}/`, root), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+        const src = readFileSync(new URL(`${m.name}/${d.name}/lesson.ts`, root), 'utf8');
+        assert.match(
+          src,
+          /Verified[\s\S]{0,300}?\d{4}-\d{2}-\d{2}/,
+          `${m.name}/${d.name}: add a "Verified against <AWS guide> on YYYY-MM-DD" note to the header comment`,
+        );
+      }
+    }
+  });
 });
 
 describe('lessons', () => {
   for (const lesson of lessons) {
     it(`${lesson.module}/${lesson.slug} is valid`, () => {
       assert.deepEqual(validateLesson(lesson), []);
+    });
+    it(`${lesson.module}/${lesson.slug} meets the teaching-quality bar`, () => {
+      assert.deepEqual(checkQuality(lesson), []);
     });
     it(`${lesson.module}/${lesson.slug} belongs to a known module`, () => {
       assert.ok(MODULES.some((m) => m.id === lesson.module));
