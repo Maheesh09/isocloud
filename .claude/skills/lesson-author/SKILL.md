@@ -119,12 +119,9 @@ the pull request as a **draft**, with the failure explained at the top.
 ### 9. Commit, push, open the pull request
 - Tick the topic's box in `docs/LESSON_QUEUE.md`.
 - Branch: `lesson/<module>-<slug>`. Commit author: `Maheesh09 <pramudithamaheesha@gmail.com>`.
-- Commit message:
-  ```
-  content(<module>): add <short lesson title> lesson
-
-  Co-Authored-By: Claude <noreply@anthropic.com>
-  ```
+- Commit message: `content(<module>): add <short lesson title> lesson`. **No `Co-Authored-By`
+  or other attribution lines** in commits, and no "Generated with" footer in the pull request:
+  the owner wants commits and PRs to show only Maheesh09.
 - Push the branch (`git -c push.negotiate=true push -u origin lesson/<module>-<slug>`), then open
   the pull request with the **REST API** (not `gh pr create`):
   `gh api repos/Maheesh09/isocloud/pulls -f title='New lesson: <lesson title>' -f head='lesson/<module>-<slug>' -f base='main' -F body=@<body file>`
