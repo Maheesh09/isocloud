@@ -1,0 +1,13 @@
+# Code owners are asked to review every pull request that touches the files they own.
+# Later lines take precedence over earlier ones.
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Everything
+* @Maheesh09
+
+# Called out on their own so new owners can be added per area later.
+/src/engine/        @Maheesh09
+/src/lessons/       @Maheesh09
+/.github/           @Maheesh09
+/package.json       @Maheesh09
+/package-lock.json  @Maheesh09

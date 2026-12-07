@@ -33,6 +33,12 @@
 Coming later: Containers, CI/CD, Infrastructure as Code and Whole systems. See
 [`docs/PLAN.md`](docs/PLAN.md) for the full roadmap.
 
+## Contributing
+
+Fixes, new lessons and bug reports are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for how
+to set up, how to write a lesson, and how facts are checked. To report a security problem,
+see [SECURITY.md](SECURITY.md).
+
 ## Found a mistake?
 
 Accuracy matters more than anything else here. If a lesson gets an AWS detail wrong, please
