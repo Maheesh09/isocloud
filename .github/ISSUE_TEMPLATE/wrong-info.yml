@@ -1,0 +1,63 @@
+name: Wrong or outdated AWS info
+description: A lesson says something about AWS that isn't right, or isn't right any more.
+title: '[Wrong info] '
+labels: ['accuracy']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Getting every AWS fact right is the most important rule of IsoCloud, so this
+        report really helps. If you came from the "Report" link on a lesson step, the lesson,
+        step and page are already filled in.
+
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson
+      placeholder: 'EventBridge: send each event where it belongs (serverless/eventbridge-rules)'
+    validations:
+      required: true
+
+  - type: input
+    id: step
+    attributes:
+      label: Step
+      placeholder: '6 of 9: Break it: one small letter'
+
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://isocloud.vercel.app/serverless/eventbridge-rules/6
+
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What's wrong?
+      description: Quote the sentence if you can.
+    validations:
+      required: true
+
+  - type: textarea
+    id: right
+    attributes:
+      label: What's right?
+      description: How it actually works, in your own words.
+    validations:
+      required: true
+
+  - type: input
+    id: source
+    attributes:
+      label: AWS docs link
+      description: A page on docs.aws.amazon.com that shows the right answer. Lessons only use the official AWS documentation as a source.
+      placeholder: https://docs.aws.amazon.com/...
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: fix
+    attributes:
+      label: Want to fix it yourself?
+      options:
+        - label: I'd like to open a pull request for this (see CONTRIBUTING.md).

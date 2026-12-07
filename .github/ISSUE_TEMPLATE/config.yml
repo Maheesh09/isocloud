@@ -1,0 +1,9 @@
+# Issue chooser. Everyone picks one of the forms; maintainers still see a blank issue option.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/Maheesh09/isocloud/security/advisories/new
+    about: Please report security problems privately, not in a public issue. See SECURITY.md.
+  - name: A problem with AWS itself
+    url: https://aws.amazon.com/contact-us/
+    about: IsoCloud isn't affiliated with Amazon Web Services. For problems with AWS services or your account, contact AWS.

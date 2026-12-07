@@ -1,0 +1,60 @@
+name: Lesson request
+description: An AWS topic you'd like to see as a lesson.
+title: '[Lesson request] '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lessons show how AWS works inside, and every one breaks something on purpose and then
+        fixes it. Please search the open issues first: if someone already asked for your topic,
+        add a 👍 to it instead. That's how we decide what comes next.
+
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      placeholder: How an Application Load Balancer health check decides a target is unhealthy
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Which part of AWS?
+      options:
+        - Cloud basics
+        - IAM
+        - Networking
+        - Compute
+        - Storage
+        - Databases
+        - Containers
+        - Serverless & events
+        - CI/CD
+        - Infrastructure as Code
+        - Observability
+        - Whole systems
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: What do you want to understand?
+      description: What confuses people about this topic? What goes wrong in real life?
+    validations:
+      required: true
+
+  - type: textarea
+    id: break-it
+    attributes:
+      label: A good "break it" moment?
+      description: Optional. Something that fails in a way the lesson could show, and then fix.
+
+  - type: textarea
+    id: sources
+    attributes:
+      label: AWS docs pages
+      description: Optional. Pages on docs.aws.amazon.com that explain the topic.

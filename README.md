@@ -41,9 +41,11 @@ see [SECURITY.md](SECURITY.md).
 
 ## Found a mistake?
 
-Accuracy matters more than anything else here. If a lesson gets an AWS detail wrong, please
-[open an issue](https://github.com/Maheesh09/isocloud/issues) with the lesson, the step number
-and a link to the AWS docs page that shows the right answer.
+Accuracy matters more than anything else here. If a lesson gets an AWS detail wrong, use the
+**"Problem with this step?"** link under the Back and Next buttons. It opens a GitHub issue with
+the lesson, step and page already filled in; just add what's wrong and a link to the AWS docs
+page that shows the right answer. The **Feedback** link in the footer opens the same forms, plus
+one for lesson requests.
 
 ## Run it locally
 

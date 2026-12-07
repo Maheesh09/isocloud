@@ -2,6 +2,7 @@ import '../components/ui/ui.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controls } from '../components/ui/Controls.tsx';
 import { FlowLegend } from '../components/ui/FlowLegend.tsx';
+import { ReportLinks } from '../components/ui/ReportLinks.tsx';
 import { StatusLine } from '../components/ui/StatusLine.tsx';
 import { StepPanel } from '../components/ui/StepPanel.tsx';
 import { StepProgress } from '../components/ui/StepProgress.tsx';
@@ -234,6 +235,7 @@ export function StepPlayer({ lesson, initialStep }: Readonly<StepPlayerProps>) {
           onPrev={() => goTo(index - 1)}
           onNext={() => goTo(index + 1)}
           showHint={hint}
+          footer={<ReportLinks lesson={lesson} index={index} />}
         />
       </aside>
     </div>

@@ -18,6 +18,8 @@ interface StepPanelProps {
   onNext: () => void;
   /** First visit: show a one-time tip next to the Next button. */
   showHint?: boolean;
+  /** Optional quiet line at the very bottom (e.g. report links). */
+  footer?: ReactNode;
 }
 
 const CALLOUT: Record<Callout['type'], { label: string; icon: IconName }> = {
@@ -43,6 +45,7 @@ export function StepPanel({
   onPrev,
   onNext,
   showHint = false,
+  footer,
 }: Readonly<StepPanelProps>) {
   const callout = step.callout ? CALLOUT[step.callout.type] : null;
 
@@ -146,6 +149,7 @@ export function StepPanel({
           <kbd>←</kbd>
           <kbd>→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause
         </p>
+        {footer}
       </div>
     </div>
   );

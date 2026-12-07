@@ -1,0 +1,59 @@
+name: Something is broken
+description: The animation, the layout, a button, the phone view, or anything else that doesn't work.
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. If you came from the "Report" link on a lesson step, the
+        lesson, step and page are already filled in. A wrong AWS fact has its own form:
+        "Wrong or outdated AWS info".
+
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson
+      description: Leave empty if the problem isn't in a lesson.
+
+  - type: input
+    id: step
+    attributes:
+      label: Step
+
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://isocloud.vercel.app/...
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A screenshot or screen recording helps a lot. You can paste or drag it in here.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 140 on a Pixel 8 / Safari on an iPad / Firefox on Windows 11
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: settings
+    attributes:
+      label: Settings that might matter
+      options:
+        - label: Dark theme
+        - label: Light theme
+        - label: Reduced motion is turned on
+        - label: Using a screen reader or keyboard only
