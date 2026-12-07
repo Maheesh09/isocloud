@@ -13,6 +13,9 @@ export const SITE_URL = 'https://isocloud.vercel.app';
 
 export const REPO_URL = 'https://github.com/Maheesh09/isocloud';
 
+/** Who builds IsoCloud (credited in the footer and the README). */
+export const DEVELOPER = { name: 'Maheesh09', url: 'https://github.com/Maheesh09' } as const;
+
 /** GitHub's template chooser: wrong AWS info, bug, lesson request. */
 export const FEEDBACK_URL = `${REPO_URL}/issues/new/choose`;
 

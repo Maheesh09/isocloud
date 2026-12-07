@@ -1,0 +1,107 @@
+---
+/**
+ * "Built block by block by Maheesh09": a small credit pill in the footer. The IsoCloud cube
+ * wears a heart on its top face; on hover or focus it hops and a second heart floats up.
+ * Motion is off when the visitor prefers reduced motion.
+ */
+import { DEVELOPER } from '../../site.ts';
+---
+
+<a class="credit" href={DEVELOPER.url} target="_blank" rel="noopener noreferrer">
+  <svg class="credit__cube" viewBox="0 0 28 28" aria-hidden="true">
+    <path class="credit__heart-float" d="M0 2.2C-3.6-.6-2.4-3.6 0-1.8 2.4-3.6 3.6-.6 0 2.2Z" transform="translate(14 6)" />
+    <g class="credit__block">
+      <path class="credit__top" d="M14 3 26 9.5 14 16 2 9.5Z" />
+      <path class="credit__left" d="M2 9.5 14 16v10L2 19.5Z" />
+      <path class="credit__right" d="M26 9.5 14 16v10l12-6.5Z" />
+      <!-- heart painted flat on the top face (isometric projection of a plain heart) -->
+      <path
+        class="credit__heart"
+        d="M0 2.2C-3.6-.6-2.4-3.6 0-1.8 2.4-3.6 3.6-.6 0 2.2Z"
+        transform="matrix(0.87 0.47 -0.87 0.47 14 9.6) rotate(-45)"
+      />
+    </g>
+  </svg>
+  <span>Built block by block by <strong>{DEVELOPER.name}</strong></span>
+  <span class="visually-hidden"> (GitHub profile, opens in a new tab)</span>
+</a>
+
+<style>
+  .credit {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 28px;
+    padding: 2px var(--space-3) 2px var(--space-2);
+    border: var(--hairline) solid var(--rule-strong);
+    border-radius: var(--radius-pill);
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+  .credit strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .credit:hover,
+  .credit:focus-visible {
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+
+  .credit__cube {
+    width: 1.25rem;
+    height: 1.25rem;
+    overflow: visible;
+  }
+  .credit__block path {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .credit__top {
+    fill: var(--marker);
+  }
+  .credit__left {
+    fill: var(--surface);
+  }
+  .credit__right {
+    fill: var(--ink);
+  }
+  .credit .credit__heart {
+    fill: var(--flow-blocked);
+    stroke: none;
+  }
+  .credit__heart-float {
+    fill: var(--flow-blocked);
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .credit__block {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+    }
+    .credit:hover .credit__block,
+    .credit:focus-visible .credit__block {
+      animation: credit-hop 520ms var(--ease-out);
+    }
+    .credit:hover .credit__heart-float,
+    .credit:focus-visible .credit__heart-float {
+      animation: credit-float 900ms var(--ease-out);
+    }
+  }
+
+  @keyframes credit-hop {
+    0% { transform: translateY(0) scale(1, 1); }
+    20% { transform: translateY(0) scale(1.08, 0.9); }
+    50% { transform: translateY(-4px) scale(0.96, 1.05); }
+    80% { transform: translateY(0) scale(1.05, 0.95); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+  @keyframes credit-float {
+    0% { opacity: 0; transform: translate(14px, 6px) scale(0.6); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(14px, -10px) scale(1.1); }
+  }
+</style>

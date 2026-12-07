@@ -100,6 +100,12 @@ Astro (static) + React islands + TypeScript, SVG only (our own isometric project
 typed `lesson.ts`. See [`docs/PLAN.md`](docs/PLAN.md) for the plan, the lesson schema and the
 roadmap.
 
+## Developer
+
+Built block by block by **[@Maheesh09](https://github.com/Maheesh09)**. 🧊❤️
+
+If IsoCloud helped you understand something, a ⭐ on the repo makes the developer's day.
+
 ## License
 
 Code: [MIT](LICENSE). Lesson content (`src/lessons/**`): [CC BY 4.0](LICENSE-CONTENT).

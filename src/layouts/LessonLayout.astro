@@ -10,6 +10,7 @@ import '../styles/lesson.css';
 import BaseLayout from './BaseLayout.astro';
 import Brand from '../components/ui/Brand.astro';
 import ThemeToggle from '../components/ui/ThemeToggle.astro';
+import DevCredit from '../components/ui/DevCredit.astro';
 import { FEEDBACK_URL, REPO_URL } from '../site.ts';
 
 interface Props {
@@ -66,11 +67,14 @@ const { title, description, lessonTitle, lessonHref } = Astro.props;
 
   <footer class="footer">
     <p>IsoCloud is free and open source. Not affiliated with or endorsed by Amazon Web Services.</p>
-    <p class="footer__links">
-      <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Feedback<span class="visually-hidden"> (opens GitHub in a new tab)</span></a>
-      <span aria-hidden="true">·</span>
-      <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-    </p>
+    <div class="footer__end">
+      <DevCredit />
+      <p class="footer__links">
+        <a href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">Feedback<span class="visually-hidden"> (opens GitHub in a new tab)</span></a>
+        <span aria-hidden="true">·</span>
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+      </p>
+    </div>
   </footer>
 </BaseLayout>
 
@@ -172,14 +176,21 @@ const { title, description, lessonTitle, lessonHref } = Astro.props;
   .footer {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-2) var(--space-4);
     padding: 0 var(--space-5) var(--space-4);
     font-size: var(--text-xs);
     color: var(--ink-3);
   }
   .footer p {
     margin: 0;
+  }
+  .footer__end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
   }
   .footer__links {
     display: flex;
