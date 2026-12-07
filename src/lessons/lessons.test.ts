@@ -26,13 +26,17 @@ import storageClasses from './storage/03-storage-classes-lifecycle/lesson.ts';
 import rdsMultiAz from './databases/01-rds-multi-az/lesson.ts';
 import readReplicas from './databases/02-read-replicas/lesson.ts';
 import dynamodb from './databases/03-dynamodb/lesson.ts';
+import lambdaBasics from './serverless/01-lambda-basics/lesson.ts';
+import sqsQueues from './serverless/02-sqs-queues/lesson.ts';
+import snsFanout from './serverless/03-sns-fanout/lesson.ts';
 
 const lessons = [
   regionsAzs, sharedResponsibility, howYouPay,
   usersGroupsRoles, policyEvaluation, rolesForServices,
   requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling,
   s3Basics, ebsSnapshots, storageClasses,
-  rdsMultiAz, readReplicas, dynamodb];
+  rdsMultiAz, readReplicas, dynamodb,
+  lambdaBasics, sqsQueues, snsFanout];
 
 describe('lessons', () => {
   for (const lesson of lessons) {
