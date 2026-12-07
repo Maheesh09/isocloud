@@ -4,17 +4,27 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description?: string;
+  /** Keep this page out of search results and leave out its canonical link (the 404 page). */
+  noindex?: boolean;
 }
 
 const {
   title,
   description = 'See how the cloud works inside. Free, no-login visual lessons.',
+  noindex = false,
 } = Astro.props;
 
 const fonts =
   'https://fonts.googleapis.com/css2?family=Gabarito:wght@500..800' +
   '&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400' +
   '&family=Martian+Mono:wght@400..600&display=swap';
+
+// Absolute URLs for link previews and search engines (needs `site` in astro.config.mjs).
+// Lesson links have no trailing slash, so the canonical URL drops it too (except the home page).
+const path = Astro.url.pathname.length > 1 ? Astro.url.pathname.replace(/\/+$/, '') : '/';
+const canonical = new URL(path, Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+const ogAlt = 'IsoCloud: an isometric scene of a request travelling through a cloud network.';
 ---
 
 <!doctype html>
@@ -50,6 +60,19 @@ const fonts =
     <meta property="og:site_name" content="IsoCloud" />
     <meta property="og:title" content={`${title} · IsoCloud`} />
     <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={`${title} · IsoCloud`} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
