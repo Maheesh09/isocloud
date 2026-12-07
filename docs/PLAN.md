@@ -95,8 +95,11 @@ Step player (side-by-side):
     visit only (`localStorage['isocloud:hint-seen']`), no onboarding tour.
   - Explorables must guide attention, not drop you in a sandbox (Victor, Red Blob Games):
     highlighted nodes + "where the dot stops" do the guiding.
-- Mobile: scene on top (pans sideways at a readable size), step card below, Back/Next pinned to
-  the bottom of the screen (thumb reach).
+- Mobile (phones and portrait tablets): the scene is pinned under the top bar (sticky) while the
+  step text scrolls with the page below it, so you read and watch at once (sticky-graphic
+  pattern; no nested scroll box). Back/Next pinned to the bottom of the screen (thumb reach).
+- Status chips, replay/pause and the legend have their own rows around the drawing at every
+  width, so they never cover a node, however they wrap.
 - Keyboard: ← → step · R replay · Space pause. URL per step: `/networking/request-to-ec2/3`.
 
 ---
@@ -278,8 +281,10 @@ lesson.ts (data) ──► StepPlayer (state: current step, playing, URL sync)
   - All text/background token pairs meet WCAG AA (≥ 4.5:1) in light and dark.
   - Skip link first in Tab order; visible focus on every Tab stop; one `h1`, no skipped levels;
     the step text is a polite live region; the scene SVG has a text alternative.
-  - Phones (< 760px): the scene keeps a readable size (≥ 620px wide) and pans sideways; the
-    stage scrolls to the step's highlighted nodes, and is focusable/named only when it scrolls.
+  - Phones (< 760px, or < 1100px portrait): the drawing is sized to fill the stage's height
+    (up to 760px wide) and pans sideways when wider; the stage scrolls to the step's highlighted
+    nodes plus its active flows (if they fit), and is focusable/named and shows "swipe" only
+    when it scrolls. On a new step the page brings the text's top back into view.
   - Course drawer: native popover (Esc / click-outside close); focus moves to the current lesson.
   - Reduced motion: dots show their end state, CSS animations off, scrolling is instant.
   - Fonts load without blocking first paint.

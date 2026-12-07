@@ -68,7 +68,7 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* ---------- Z ---------- */
-  --z-stage-ui: 10;
+  --z-stage-pin: 15; /* pinned scene on phones: above scrolling text, below the top bar */
   --z-header: 20;
   --z-drawer: 50;
 
@@ -225,4 +225,11 @@
   --plate-stroke: var(--ink);
   --plate-vpc-fill: color-mix(in srgb, var(--cat-networking-top) 22%, var(--plate-top));
   --plate-subnet-fill: color-mix(in srgb, var(--cat-networking-top) 55%, var(--plate-top));
+}
+
+/* Phones (either way up): a slimmer top bar leaves more room for the scene and the text. */
+@media (max-width: 759.98px), (max-height: 34rem) {
+  :root {
+    --header-h: 3.25rem;
+  }
 }

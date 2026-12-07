@@ -19,8 +19,10 @@ interface StepPlayerProps {
 /** Set once the learner has moved between steps; hides the first-run tip for good. */
 const HINT_KEY = 'isocloud:hint-seen';
 
+const reducedMotion = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 /**
- * Lesson player. Two regions, side by side (stacked on phones):
+ * Lesson player. Two regions, side by side (stacked on phones, with the stage pinned):
  *   stage — the scene, with status, controls and legend as quiet overlays;
  *   panel — progress, step text, callout and Back / Next right under the text.
  * Owns the current step, pause and replay; keeps the URL in sync (/module/lesson/N via
@@ -129,23 +131,51 @@ export function StepPlayer({ lesson, initialStep }: Readonly<StepPlayerProps>) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // Focus: the highlighted (or blocked / failed) nodes plus this step's active edges, if they
+  // all fit; otherwise the nodes alone (or the edges alone when nothing is highlighted).
   useEffect(() => {
     const el = canvas.current;
     if (!el || el.scrollWidth <= el.clientWidth + 1) return;
-    const targets = el.querySelectorAll('[data-state="highlight"], [data-state="blocked"], [data-state="failed"]');
-    if (targets.length === 0) return;
+    const marked = [
+      ...el.querySelectorAll('[data-state="highlight"], [data-state="blocked"], [data-state="failed"]'),
+    ];
+    const active = [...el.querySelectorAll('.iso-edge[data-active="true"]')];
+    const span = (els: Element[]) => {
+      let left = Infinity;
+      let right = -Infinity;
+      for (const t of els) {
+        const r = t.getBoundingClientRect();
+        left = Math.min(left, r.left);
+        right = Math.max(right, r.right);
+      }
+      return { left, right };
+    };
+    const both = span([...marked, ...active]);
+    if (both.left === Infinity) return;
+    const fits = both.right - both.left <= el.clientWidth - 24;
+    const focus = fits ? both : span(marked.length > 0 ? marked : active);
     const box = el.getBoundingClientRect();
-    let left = Infinity;
-    let right = -Infinity;
-    targets.forEach((t) => {
-      const r = t.getBoundingClientRect();
-      left = Math.min(left, r.left);
-      right = Math.max(right, r.right);
-    });
-    const centre = (left + right) / 2 - box.left + el.scrollLeft;
-    const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({ left: centre - el.clientWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
+    const centre = (focus.left + focus.right) / 2 - box.left + el.scrollLeft;
+    el.scrollTo({ left: centre - el.clientWidth / 2, behavior: reducedMotion() ? 'auto' : 'smooth' });
   }, [index, scrollable]);
+
+  // Phones: the scene is pinned and the text scrolls under it. On a new step, if the text's
+  // top has scrolled under the scene, bring it back so reading starts at the beginning.
+  const stageRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    const stage = stageRef.current;
+    const panel = panelRef.current;
+    if (!stage || !panel || getComputedStyle(stage).position !== 'sticky') return;
+    const gap = panel.getBoundingClientRect().top - stage.getBoundingClientRect().bottom;
+    const want = parseFloat(getComputedStyle(panel.parentElement!).rowGap) || 0;
+    if (gap < want) window.scrollBy({ top: gap - want, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [index]);
 
   const states = useMemo(() => nodeStatesAt(lesson, index), [lesson, index]);
   const metrics = useMemo(() => metricsAt(lesson, index), [lesson, index]);
@@ -155,7 +185,7 @@ export function StepPlayer({ lesson, initialStep }: Readonly<StepPlayerProps>) {
 
   return (
     <div className="player">
-      <main id="main" className="player__stage card">
+      <main id="main" ref={stageRef} className="player__stage card">
         <section className="stage" aria-label="Scene">
           <div
             ref={canvas}
@@ -184,14 +214,16 @@ export function StepPlayer({ lesson, initialStep }: Readonly<StepPlayerProps>) {
           </div>
           <div className="stage__bottom">
             <FlowLegend kinds={legendKinds} />
-            <p className="stage__hint" aria-hidden="true">
-              ← swipe →
-            </p>
+            {scrollable && (
+              <p className="stage__hint" aria-hidden="true">
+                ← swipe →
+              </p>
+            )}
           </div>
         </section>
       </main>
 
-      <aside className="player__panel card" aria-label="Step">
+      <aside ref={panelRef} className="player__panel card" aria-label="Step">
         <StepPanel
           step={step}
           progress={<StepProgress steps={lesson.steps} current={index} hrefFor={hrefFor} onSelect={goTo} />}

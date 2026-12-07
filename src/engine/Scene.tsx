@@ -148,7 +148,12 @@ export function Scene({
       className="iso-scene"
       viewBox={vb.join(' ')}
       // Fills its box (meet keeps the aspect), but never zooms past MAX_SCALE.
-      style={{ maxWidth: Math.round(vb[2]! * MAX_SCALE), maxHeight: Math.round(vb[3]! * MAX_SCALE) }}
+      // --ar (width / height) lets CSS size a pannable stage to use its full height.
+      style={{
+        maxWidth: Math.round(vb[2]! * MAX_SCALE),
+        maxHeight: Math.round(vb[3]! * MAX_SCALE),
+        ['--ar' as string]: (vb[2]! / Math.max(1, vb[3]!)).toFixed(3),
+      }}
       role="img"
       aria-label={label}
     >

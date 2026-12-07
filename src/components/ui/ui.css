@@ -349,10 +349,38 @@ kbd {
   text-align: center;
 }
 
-/* Phones: the page scrolls normally; Back / Next pinned to the bottom of the screen (thumb reach). */
-@media (max-width: 759.98px) {
+/* Phones: the page scrolls normally; Back / Next pinned to the bottom of the screen (thumb reach).
+ * Everything above the text is tightened so the first lines show under the pinned scene. */
+@media (max-width: 759.98px), (max-width: 1099.98px) and (orientation: portrait) {
   .step {
     height: auto;
+    gap: var(--space-3);
+  }
+  .step__badge {
+    margin-bottom: var(--space-2);
+  }
+  .step__title {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-lg);
+  }
+  /* Status chips sit in their own row above the drawing: smaller, and never wider than it. */
+  .status {
+    gap: var(--space-1);
+  }
+  .status__item {
+    padding: 0.2rem 0.55rem;
+    font-size: var(--text-2xs);
+  }
+  .status__item {
+    max-width: 100%;
+  }
+  .icon-btn {
+    width: 2.125rem;
+    height: 2.125rem;
+  }
+  /* No physical keyboard on most phones: the shortcut row is just noise here. */
+  .label.step__keys {
+    display: none;
   }
   .step__live {
     overflow: visible;

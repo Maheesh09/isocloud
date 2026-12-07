@@ -40,10 +40,21 @@
   animation: rise var(--dur-slow) var(--ease-out) 80ms both;
 }
 
-/* ---------- Stage: the scene fills the card; overlays sit on top ---------- */
+/* ---------- Stage: status row · drawing · legend row ----------
+ * Status, controls and legend have their own grid rows, so they can never cover the drawing,
+ * however many chips there are or however they wrap. The wrappers (.stage__top / __bottom)
+ * dissolve (display: contents) so their children take grid areas directly. */
 .stage {
   position: relative;
+  display: grid;
+  grid-template:
+    'status controls' auto
+    'canvas canvas' minmax(0, 1fr)
+    'legend hint' auto
+    / minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
   height: 100%;
+  padding: var(--space-3) var(--space-4);
   background: var(--paper-sunken);
   isolation: isolate;
 }
@@ -68,39 +79,36 @@
   pointer-events: none;
 }
 .stage__canvas {
-  position: absolute;
-  inset: 0;
+  grid-area: canvas;
+  position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
-  /* room for the overlays above and below the drawing */
-  padding: 4rem var(--space-5) 3rem;
+  /* stretch: on phones the canvas is a size container, which needs a height from the grid */
+  align-self: stretch;
+  min-height: 0;
+  padding: var(--space-3) var(--space-2);
 }
 .stage__top,
 .stage__bottom {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: var(--z-stage-ui);
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  pointer-events: none; /* only the controls themselves take clicks */
+  display: contents;
 }
-.stage__top {
-  top: 0;
+.stage .status {
+  grid-area: status;
+  align-self: start;
 }
-.stage__bottom {
-  bottom: 0;
-  align-items: flex-end;
+.stage .controls {
+  grid-area: controls;
+  align-self: start;
 }
-.stage__top > *,
-.stage__bottom > * {
-  pointer-events: auto;
+.stage .legend {
+  grid-area: legend;
+  justify-self: start;
+  align-self: end;
 }
 .stage__hint {
+  grid-area: hint;
+  align-self: center;
   display: none;
   margin: 0;
   font-family: var(--font-mono);
@@ -121,7 +129,7 @@
 .stage__corner--tr { top: 10px; right: 10px; border-top-width: 1.5px; border-right-width: 1.5px; }
 .stage__corner--bl { bottom: 10px; left: 10px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
 .stage__corner--br { bottom: 10px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-/* Overlays replace the corner marks where they would collide. */
+/* Only the bottom marks: the status row and controls sit along the top. */
 .stage__corner--tl,
 .stage__corner--tr {
   display: none;
@@ -141,30 +149,92 @@
   }
 }
 
-/* ---------- Phones: scene on top, text below, Back/Next pinned to the bottom ---------- */
-@media (max-width: 759.98px) {
+/* ---------- Short, wide screens (phones in landscape): no forced minimum height ---------- */
+@media (min-width: 760px) and (max-height: 34rem) {
+  .player {
+    min-height: 16rem;
+  }
+  .player__panel {
+    padding: var(--space-4);
+  }
+  /* .player prefix: wins over ui.css whatever order the two stylesheets load in. */
+  .player .step {
+    gap: var(--space-3);
+  }
+  .player .step__title {
+    font-size: var(--text-lg);
+  }
+  .player .label.step__keys {
+    display: none;
+  }
+}
+
+/* ---------- Phones and portrait tablets: pinned scene on top, text scrolls below it, Back/Next pinned to the bottom.
+ * The scene stays in view while you read (sticky), and the page scrolls natively: no nested
+ * scroll box for the text. Status and legend sit in their own rows, never on the drawing. */
+@media (max-width: 759.98px), (max-width: 1099.98px) and (orientation: portrait) {
   .player {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
     height: auto;
     min-height: 0;
   }
   .player__stage {
-    height: clamp(19rem, 92vw, 26rem);
+    position: sticky;
+    top: var(--header-h);
+    z-index: var(--z-stage-pin);
+    /* svh: stable while the browser's address bar shows and hides */
+    height: clamp(15rem, 46svh, 26rem);
+    /* Second shadow paints the page colour over the gap above, so text scrolling under the
+       pinned scene never peeks out between it and the top bar. */
+    box-shadow:
+      var(--shadow-soft),
+      0 calc(-1 * var(--space-3) - 2px) 0 4px var(--paper);
   }
   .player__panel {
     overflow: visible;
     padding: var(--space-4) var(--space-4) 0;
   }
+  /* Status on top, drawing in the middle, one slim row of legend · hint · replay/pause below. */
+  .stage {
+    grid-template:
+      'status status status' auto
+      'canvas canvas canvas' minmax(0, 1fr)
+      'legend hint controls' auto
+      / minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: var(--space-2);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  }
+  .stage .status {
+    padding-right: var(--space-1);
+  }
+  .stage .controls,
+  .stage .legend {
+    align-self: center;
+  }
+  .stage .legend {
+    column-gap: var(--space-2);
+    padding-inline: 0;
+    background: none;
+    backdrop-filter: none;
+  }
   /* Keep the scene readable and let it pan sideways instead of shrinking it. */
   .stage__canvas {
-    padding: 3.5rem var(--space-2) 2.5rem;
+    margin: var(--space-1) calc(-1 * var(--space-2)) var(--space-1) calc(-1 * var(--space-3));
+    padding: var(--space-1) var(--space-2);
     overflow-x: auto;
+    overflow-y: hidden;
     overscroll-behavior-x: contain;
     scrollbar-width: thin;
     place-items: center start;
+    container-type: size;
   }
+  /* As wide as the drawing needs to fill the stage's height (--ar = drawing width / height,
+     set by Scene), so it is as large as it can be. Never narrower than the stage; capped so a
+     very wide scene still shows a useful slice. Wider than the stage → it pans sideways. */
   .stage__canvas > .iso-scene {
-    width: max(100%, 620px);
+    width: max(100cqw, min(100cqh * var(--ar, 0), 760px));
   }
   .stage__corner {
     display: none;
