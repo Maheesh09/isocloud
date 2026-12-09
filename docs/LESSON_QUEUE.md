@@ -15,7 +15,7 @@ Rules for items:
 
 ## Ready
 
-- [ ] storage/s3-access-control: Who can read your bucket? Covers: private by default, bucket policies vs IAM policies, Block Public Access, a bucket made public by mistake and fixed
+- [x] storage/s3-access-control: Who can read your bucket? Covers: private by default, bucket policies vs IAM policies, Block Public Access, a bucket made public by mistake and fixed
 - [ ] networking/vpc-flow-logs: See every connection with VPC Flow Logs. Covers: what a flow log records, ACCEPT and REJECT records, sending logs to CloudWatch Logs or S3, using a REJECT record to find which rule blocked traffic
 - [ ] iam/cross-account-roles: Working across AWS accounts. Covers: why teams use several accounts, a role in another account, trust policy naming the other account, AssumeRole and temporary credentials, both sides must allow
 - [ ] serverless/lambda-in-a-vpc: Lambda inside your VPC. Covers: reaching a private RDS database, subnets and security groups for the function, losing internet access, NAT gateway or VPC endpoint to get it back

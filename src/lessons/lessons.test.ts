@@ -25,6 +25,7 @@ import rolesForServices from './iam/03-roles-for-services/lesson.ts';
 import s3Basics from './storage/01-s3-basics/lesson.ts';
 import ebsSnapshots from './storage/02-ebs-volumes-snapshots/lesson.ts';
 import storageClasses from './storage/03-storage-classes-lifecycle/lesson.ts';
+import s3AccessControl from './storage/04-s3-access-control/lesson.ts';
 import rdsMultiAz from './databases/01-rds-multi-az/lesson.ts';
 import readReplicas from './databases/02-read-replicas/lesson.ts';
 import dynamodb from './databases/03-dynamodb/lesson.ts';
@@ -39,7 +40,7 @@ const lessons = [
   regionsAzs, sharedResponsibility, howYouPay,
   usersGroupsRoles, policyEvaluation, rolesForServices,
   requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling,
-  s3Basics, ebsSnapshots, storageClasses,
+  s3Basics, ebsSnapshots, storageClasses, s3AccessControl,
   rdsMultiAz, readReplicas, dynamodb,
   lambdaBasics, sqsQueues, snsFanout, eventbridgeRules,
   metricsAlarms, cloudwatchLogs];
