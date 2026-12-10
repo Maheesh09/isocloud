@@ -1,0 +1,170 @@
+---
+/**
+ * Snowfall switch: a toggle button (aria-pressed) in the top bar, next to the theme switch.
+ * Rules live in src/scripts/snow.ts. The snow layer is added to <body> by the script below,
+ * so pages without JavaScript simply have no snow.
+ */
+import { UI_ICONS } from './Icon.tsx';
+---
+
+<button class="snow-toggle" type="button" aria-pressed="false" title="Snowfall" data-snow-toggle>
+  <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+    <path d={UI_ICONS.snow} />
+  </svg>
+  <span class="visually-hidden">Snowfall</span>
+</button>
+
+<script>
+  import { buildSnowLayer, flakeCount, makeFlakes, readSnowPref, resolveSnow, saveSnowPref } from '../../scripts/snow.ts';
+  import type { SnowPref } from '../../scripts/snow.ts';
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-snow-toggle]')];
+  let layer: HTMLElement | null = null;
+  let count = 0;
+
+  function render(pref: SnowPref) {
+    const show = pref === 'on' && !reduce.matches;
+    for (const b of buttons) {
+      b.setAttribute('aria-pressed', String(pref === 'on'));
+      b.disabled = reduce.matches;
+      b.title = reduce.matches
+        ? 'Snowfall is off because your device asks for reduced motion'
+        : pref === 'on'
+          ? 'Turn snowfall off'
+          : 'Turn snowfall on';
+    }
+    if (show && !layer) {
+      count = flakeCount(innerWidth);
+      layer = buildSnowLayer(makeFlakes(count));
+      document.body.append(layer);
+    } else if (!show && layer) {
+      layer.remove();
+      layer = null;
+    }
+  }
+
+  let pref = resolveSnow(readSnowPref(), new Date());
+  render(pref);
+
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      pref = pref === 'on' ? 'off' : 'on';
+      saveSnowPref(pref);
+      render(pref);
+    });
+  }
+  reduce.addEventListener('change', () => render(pref));
+
+  // A much wider or narrower window gets a matching number of flakes.
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (layer && Math.abs(flakeCount(innerWidth) - count) > 4) {
+        layer.remove();
+        layer = null;
+        render(pref);
+      }
+    }, 300);
+  });
+</script>
+
+<style>
+  .snow-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: var(--rule-w) solid var(--rule-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--ink-3);
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .snow-toggle:hover:not(:disabled) {
+    color: var(--ink);
+  }
+  /* On: a soft tint, not the full yellow highlighter, so it doesn't pull the eye. */
+  .snow-toggle[aria-pressed='true'] {
+    color: var(--ink);
+    background: var(--marker-soft);
+  }
+  .snow-toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .snow-toggle:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  @media (max-width: 759.98px) {
+    .snow-toggle {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  /* The layer is created by the script, outside this component, so these rules are global. */
+  :global(.snow) {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-snow);
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+  }
+  :global(.snow__flake) {
+    position: absolute;
+    top: -12px;
+    width: var(--size);
+    height: var(--size);
+    animation: snow-fall var(--fall) linear var(--delay) infinite;
+    will-change: transform;
+  }
+  /* The flake itself sways side to side while its wrapper falls. */
+  :global(.snow__flake)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--snow-color);
+    box-shadow: 0 0 calc(var(--size) * 1.2) var(--snow-glow);
+    opacity: var(--o);
+    animation: snow-sway var(--sway) ease-in-out var(--delay) infinite alternate;
+  }
+  :global(.snow__flake--far)::before {
+    filter: blur(0.6px);
+  }
+  :global([data-theme='dark']) {
+    --snow-color: #eef3fb;
+    --snow-glow: rgb(238 243 251 / 0.35);
+  }
+  :global([data-theme='light']) {
+    --snow-color: #a9b8cf;
+    --snow-glow: rgb(120 140 170 / 0.25);
+  }
+  @keyframes snow-fall {
+    to {
+      transform: translateY(calc(100vh + 24px));
+    }
+  }
+  @keyframes snow-sway {
+    from {
+      transform: translateX(calc(var(--drift) * -0.5));
+    }
+    to {
+      transform: translateX(calc(var(--drift) * 0.5));
+    }
+  }
+  /* Belt and braces: the script never adds snow for reduced motion, but hide it if it's there. */
+  @media (prefers-reduced-motion: reduce) {
+    :global(.snow) {
+      display: none;
+    }
+  }
+</style>

@@ -10,6 +10,7 @@ import '../styles/lesson.css';
 import BaseLayout from './BaseLayout.astro';
 import Brand from '../components/ui/Brand.astro';
 import ThemeToggle from '../components/ui/ThemeToggle.astro';
+import SnowToggle from '../components/ui/SnowToggle.astro';
 import DevCredit from '../components/ui/DevCredit.astro';
 import { FEEDBACK_URL, REPO_URL } from '../site.ts';
 
@@ -47,6 +48,7 @@ const { title, description, lessonTitle, lessonHref } = Astro.props;
         </svg>
         Lessons
       </button>
+      <SnowToggle />
       <ThemeToggle />
     </div>
   </header>
