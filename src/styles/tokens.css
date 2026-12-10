@@ -69,6 +69,7 @@
 
   /* ---------- Z ---------- */
   --z-stage-pin: 15; /* pinned scene on phones: above scrolling text, below the top bar */
+  --z-snow: 18; /* snowfall: over content and the pinned scene, under the top bar */
   --z-header: 20;
   --z-drawer: 50;
 
