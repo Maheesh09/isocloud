@@ -13,6 +13,7 @@ import privateSubnetsNat from './networking/02-private-subnets-nat/lesson.ts';
 import sgVsNacl from './networking/03-security-groups-vs-nacls/lesson.ts';
 import route53Dns from './networking/04-route53-dns/lesson.ts';
 import peeringEndpoints from './networking/05-peering-and-endpoints/lesson.ts';
+import vpcFlowLogs from './networking/06-vpc-flow-logs/lesson.ts';
 import ec2Basics from './compute/01-ec2-basics/lesson.ts';
 import loadBalancers from './compute/02-load-balancers/lesson.ts';
 import autoScaling from './compute/03-auto-scaling/lesson.ts';
@@ -39,7 +40,7 @@ import cloudwatchLogs from './observability/02-cloudwatch-logs/lesson.ts';
 const lessons = [
   regionsAzs, sharedResponsibility, howYouPay,
   usersGroupsRoles, policyEvaluation, rolesForServices,
-  requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, ec2Basics, loadBalancers, autoScaling,
+  requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, vpcFlowLogs, ec2Basics, loadBalancers, autoScaling,
   s3Basics, ebsSnapshots, storageClasses, s3AccessControl,
   rdsMultiAz, readReplicas, dynamodb,
   lambdaBasics, sqsQueues, snsFanout, eventbridgeRules,
