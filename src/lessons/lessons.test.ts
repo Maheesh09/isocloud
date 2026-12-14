@@ -35,6 +35,7 @@ import lambdaBasics from './serverless/01-lambda-basics/lesson.ts';
 import sqsQueues from './serverless/02-sqs-queues/lesson.ts';
 import snsFanout from './serverless/03-sns-fanout/lesson.ts';
 import eventbridgeRules from './serverless/04-eventbridge-rules/lesson.ts';
+import lambdaInAVpc from './serverless/05-lambda-in-a-vpc/lesson.ts';
 import metricsAlarms from './observability/01-metrics-and-alarms/lesson.ts';
 import cloudwatchLogs from './observability/02-cloudwatch-logs/lesson.ts';
 
@@ -44,7 +45,7 @@ const lessons = [
   requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, vpcFlowLogs, ec2Basics, loadBalancers, autoScaling,
   s3Basics, ebsSnapshots, storageClasses, s3AccessControl,
   rdsMultiAz, readReplicas, dynamodb,
-  lambdaBasics, sqsQueues, snsFanout, eventbridgeRules,
+  lambdaBasics, sqsQueues, snsFanout, eventbridgeRules, lambdaInAVpc,
   metricsAlarms, cloudwatchLogs];
 
 /** Every string in a value, with its path (e.g. `steps[3].text`), for content checks. */
