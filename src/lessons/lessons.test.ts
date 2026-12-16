@@ -38,6 +38,7 @@ import eventbridgeRules from './serverless/04-eventbridge-rules/lesson.ts';
 import lambdaInAVpc from './serverless/05-lambda-in-a-vpc/lesson.ts';
 import metricsAlarms from './observability/01-metrics-and-alarms/lesson.ts';
 import cloudwatchLogs from './observability/02-cloudwatch-logs/lesson.ts';
+import threeTierWebApp from './whole-systems/01-three-tier-web-app/lesson.ts';
 
 const lessons = [
   regionsAzs, sharedResponsibility, howYouPay,
@@ -46,7 +47,8 @@ const lessons = [
   s3Basics, ebsSnapshots, storageClasses, s3AccessControl,
   rdsMultiAz, readReplicas, dynamodb,
   lambdaBasics, sqsQueues, snsFanout, eventbridgeRules, lambdaInAVpc,
-  metricsAlarms, cloudwatchLogs];
+  metricsAlarms, cloudwatchLogs,
+  threeTierWebApp];
 
 /** Every string in a value, with its path (e.g. `steps[3].text`), for content checks. */
 function strings(value: unknown, path = ''): Array<[string, string]> {
