@@ -31,6 +31,7 @@ import s3AccessControl from './storage/04-s3-access-control/lesson.ts';
 import rdsMultiAz from './databases/01-rds-multi-az/lesson.ts';
 import readReplicas from './databases/02-read-replicas/lesson.ts';
 import dynamodb from './databases/03-dynamodb/lesson.ts';
+import dynamodbStreams from './databases/04-dynamodb-streams/lesson.ts';
 import lambdaBasics from './serverless/01-lambda-basics/lesson.ts';
 import sqsQueues from './serverless/02-sqs-queues/lesson.ts';
 import snsFanout from './serverless/03-sns-fanout/lesson.ts';
@@ -45,7 +46,7 @@ const lessons = [
   usersGroupsRoles, policyEvaluation, rolesForServices, crossAccountRoles,
   requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, vpcFlowLogs, ec2Basics, loadBalancers, autoScaling,
   s3Basics, ebsSnapshots, storageClasses, s3AccessControl,
-  rdsMultiAz, readReplicas, dynamodb,
+  rdsMultiAz, readReplicas, dynamodb, dynamodbStreams,
   lambdaBasics, sqsQueues, snsFanout, eventbridgeRules, lambdaInAVpc,
   metricsAlarms, cloudwatchLogs,
   threeTierWebApp];
