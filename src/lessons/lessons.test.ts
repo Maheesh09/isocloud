@@ -17,6 +17,7 @@ import vpcFlowLogs from './networking/06-vpc-flow-logs/lesson.ts';
 import ec2Basics from './compute/01-ec2-basics/lesson.ts';
 import loadBalancers from './compute/02-load-balancers/lesson.ts';
 import autoScaling from './compute/03-auto-scaling/lesson.ts';
+import spotInstances from './compute/04-spot-instances/lesson.ts';
 import regionsAzs from './cloud-basics/01-regions-and-azs/lesson.ts';
 import sharedResponsibility from './cloud-basics/02-shared-responsibility/lesson.ts';
 import howYouPay from './cloud-basics/03-how-you-pay/lesson.ts';
@@ -44,7 +45,7 @@ import threeTierWebApp from './whole-systems/01-three-tier-web-app/lesson.ts';
 const lessons = [
   regionsAzs, sharedResponsibility, howYouPay,
   usersGroupsRoles, policyEvaluation, rolesForServices, crossAccountRoles,
-  requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, vpcFlowLogs, ec2Basics, loadBalancers, autoScaling,
+  requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, vpcFlowLogs, ec2Basics, loadBalancers, autoScaling, spotInstances,
   s3Basics, ebsSnapshots, storageClasses, s3AccessControl,
   rdsMultiAz, readReplicas, dynamodb, dynamodbStreams,
   lambdaBasics, sqsQueues, snsFanout, eventbridgeRules, lambdaInAVpc,
