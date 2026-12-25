@@ -39,6 +39,7 @@ import sqsQueues from './serverless/02-sqs-queues/lesson.ts';
 import snsFanout from './serverless/03-sns-fanout/lesson.ts';
 import eventbridgeRules from './serverless/04-eventbridge-rules/lesson.ts';
 import lambdaInAVpc from './serverless/05-lambda-in-a-vpc/lesson.ts';
+import s3EventTriggers from './serverless/06-s3-event-triggers/lesson.ts';
 import metricsAlarms from './observability/01-metrics-and-alarms/lesson.ts';
 import cloudwatchLogs from './observability/02-cloudwatch-logs/lesson.ts';
 import threeTierWebApp from './whole-systems/01-three-tier-web-app/lesson.ts';
@@ -49,7 +50,7 @@ const lessons = [
   requestToEc2, privateSubnetsNat, sgVsNacl, route53Dns, peeringEndpoints, vpcFlowLogs, interfaceEndpoints, ec2Basics, loadBalancers, autoScaling, spotInstances,
   s3Basics, ebsSnapshots, storageClasses, s3AccessControl,
   rdsMultiAz, readReplicas, dynamodb, dynamodbStreams,
-  lambdaBasics, sqsQueues, snsFanout, eventbridgeRules, lambdaInAVpc,
+  lambdaBasics, sqsQueues, snsFanout, eventbridgeRules, lambdaInAVpc, s3EventTriggers,
   metricsAlarms, cloudwatchLogs,
   threeTierWebApp];
 
